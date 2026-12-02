@@ -1,10 +1,9 @@
 # OneView stall screen: design directions
 
-Design exploration for the OneView desktop screen at the FEDS stall. Three directions, one shared simulated story.
+Design exploration for the OneView desktop screen at the FEDS stall. Two directions, one shared simulated story.
 
 - `index.html`: gallery and review notes
-- `a-terrain/`: terrain hero with a floating evidence card
-- `b-story/`: daylight story, one step at a time
+- `e-landscape/`: terraced landscape, two camera windows, radial review ring (27" monitor)
 - `c-evidence/`: camera wall, merged evidence table, detail drawer, timeline
 - `assets/core.js`: the scripted simulation. Its state follows the shape of `GET /api/unified` on the drone station (port 8791), so a chosen screen can be pointed at the real `/ws` by swapping the data source.
 - `assets/render.js`: simulated camera pictures, 2D shared map, 3D terrain
