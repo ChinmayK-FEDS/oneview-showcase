@@ -105,7 +105,7 @@
       /* ---- the rest of the field: drone-only things the ground node can't reach ---- */
       const m26 = {
         id: "M26", what: "Tank", label: "tank", status: "drone", status_text: "drone only",
-        e: -17, n: 21, sure_m: 3.1, speed_ms: 0, age_s: 140, combined_conf: 0.96, attention: "medium",
+        e: -36, n: 30, sure_m: 3.1, speed_ms: 0, age_s: 140, combined_conf: 0.96, attention: "medium",
         why: "Vehicle outside the ground node's reach",
         drone: { conf: 0.96, sure_m: 3.1, identified: "Tank", label: "Tank", pictures: 4, looks: 13, det_looks: 12 },
         task: { id: "D5", state: "ready", source: "drone", kind: "vehicle", decision: decisions["D5"] || null,
@@ -113,7 +113,7 @@
       };
       const m31 = {
         id: "M31", what: "Possible soldier", label: "person", status: "drone", status_text: "drone only",
-        e: -25 + wob(4, 1.2), n: 4 + wob(5, 0.8), sure_m: 5.2, speed_ms: 0.6, age_s: 64, combined_conf: 0.71, attention: "medium",
+        e: -21 + wob(4, 1.2), n: 1 + wob(5, 0.8), sure_m: 5.2, speed_ms: 0.6, age_s: 64, combined_conf: 0.71, attention: "medium",
         guess: true, evidence: "Held weapon and gear seen. Shown as a guess.",
         why: "Held weapon and gear seen, a guess",
         drone: { conf: 0.71, sure_m: 5.2, identified: "Person, holding a long object", label: "Person", pictures: 2, looks: 9, det_looks: 6 },
@@ -122,7 +122,7 @@
       };
       const m27 = {
         id: "M27", what: "Person", label: "person", status: "drone", status_text: "drone only",
-        e: 22 + wob(6, 1.5), n: 12 + wob(7, 1), sure_m: 6.8, speed_ms: 0.9, age_s: 30, combined_conf: 0.69, attention: null,
+        e: 18 + wob(6, 1.5), n: 22 + wob(7, 1), sure_m: 6.8, speed_ms: 0.9, age_s: 30, combined_conf: 0.69, attention: null,
         why: "Walking on the far side of the road",
         drone: { conf: 0.69, sure_m: 6.8, identified: "Person, walking", label: "Person", pictures: 1, looks: 5, det_looks: 3 },
         task: null,

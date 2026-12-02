@@ -13,19 +13,24 @@
   }
   function fbm(x, y) { let s = 0, a = 1, f = 1; for (let o = 0; o < 5; o++) { s += a * (1 - Math.abs(vnoise(x * f, y * f) * 2 - 1)); a *= 0.5; f *= 2.1; } return s; }
   const g = (e, n, ce, cn, se, sn) => Math.exp(-((e - ce) ** 2 / (2 * se * se) + (n - cn) ** 2 / (2 * sn * sn)));
+  // a rolling landscape in terraces: low ground at the site, levels stepping up behind it
   function height(e, n) {
     const r = Math.hypot(e, (n - 6) * 1.1);
-    const m = clamp((r - 24) / 34, 0, 1), mask = m * m * (3 - 2 * m);
-    const big = 42 * g(e, n, -6, 66, 30, 18) + 26 * g(e, n, 58, 52, 22, 16) + 28 * g(e, n, -74, 48, 24, 18) + 22 * g(e, n, 30, 96, 44, 22) + 14 * g(e, n, -44, 100, 36, 20);
-    const ridge = fbm(e * 0.035, n * 0.035);
-    return (big * (0.75 + 0.45 * ridge) + ridge * 5) * mask;
+    const m = clamp((r - 22) / 40, 0, 1), mask = m * m * (3 - 2 * m);
+    const back = clamp((n - 20) / 90, 0, 1) * 16;
+    const hills = 16 * g(e, n, -60, 60, 34, 22) + 13 * g(e, n, 55, 70, 30, 20) + 8 * g(e, n, 0, 95, 50, 16) + 6 * g(e, n, -95, 10, 22, 30) + 6 * g(e, n, 95, 15, 22, 30);
+    const ridge = fbm(e * 0.03, n * 0.03);
+    const h = (back + hills + ridge * 4) * mask;
+    const lv = 2.6, q = Math.floor(h / lv) * lv, f = (h - q) / lv;   // step into levels
+    return q + lv * Math.pow(f, 4);
   }
   const PTS = [];
-  for (let n = -40; n <= 130; n += n < 22 ? 1.2 : 0.7) for (let e = -150; e <= 150; e += n < 22 ? 1.2 : 0.7) {
+  for (let n = -30; n <= 115; n += n < 20 ? 1.1 : 0.75) for (let e = -150; e <= 150; e += n < 20 ? 1.2 : 0.8) {
     const je = e + (hash(e, n) - 0.5) * 1.2, jn = n + (hash(n, e) - 0.5) * 1.0;
     const h = height(je, jn), hx = height(je + 1, jn) - h, hy = height(je, jn + 1) - h;
     const shade = clamp(0.55 + (-hx * 0.6 + hy * 0.9) * 0.35, 0.15, 1.3); // light from the north-west
-    PTS.push([je, jn, h, shade]);
+    const edge = clamp(Math.hypot(hx, hy) * 0.9, 0, 1);
+    PTS.push([je, jn, h, shade, edge]);
   }
 
   const off = document.createElement("canvas"); off.width = 1920; off.height = 1080;
@@ -34,9 +39,9 @@
   let cam = null;
 
   function camFor(t) {
-    const yaw = Math.sin(t * 0.035) * 5, R = 170, cn = 6;
+    const yaw = Math.sin(t * 0.035) * 4, R = 140, cn = 6;
     const yr = (yaw * Math.PI) / 180;
-    return OV.makeCam({ e: -Math.sin(yr) * R, n: cn - Math.cos(yr) * R, z: 60, yaw, pitch: 10.8, fov: 62 }, 1920, VIEW_H);
+    return OV.makeCam({ e: -Math.sin(yr) * R, n: cn - Math.cos(yr) * R, z: 55, yaw, pitch: 13, fov: 62 }, 1920, VIEW_H);
   }
   const COL = { both: [114, 215, 158], ground: [143, 182, 204], drone: [188, 166, 238] };
 
@@ -48,12 +53,13 @@
     octx.fillStyle = bg; octx.fillRect(0, 0, 1920, 1080);
     octx.globalCompositeOperation = "lighter";
     const things = st.things;
-    for (const [e, n, h, sh] of PTS) {
+    for (const [e, n, h, sh, ed] of PTS) {
       const v = cam.p(e, n, h); if (!v || v.x < -4 || v.x > 1924 || v.y < -4 || v.y > 1084) continue;
-      const k = clamp(h / 46, 0, 1);
+      const k = clamp(h / 30, 0, 1), lvl = Math.floor(h / 2.6) % 2;
       // deep teal on low ground, cyan on slopes, pale mint on the ridges
-      let r = 10 + 120 * k * k, gg = 70 + 150 * k, b = 90 + 120 * k;
-      let a = (0.2 + 0.75 * k) * sh * clamp(1.3 - v.z / 300, 0.55, 1);
+      let r = 10 + 110 * k * k, gg = 80 + 140 * k, b = 100 + 110 * k;
+      let a = (0.22 + 0.6 * k + 0.55 * ed) * sh * clamp(1.45 - v.z / 220, 0.3, 1) * (lvl ? 0.55 : 1);
+      if (ed > 0.3) { r += 60 * ed; gg += 40 * ed; b += 30 * ed; }
       // ground near each thing picks up its colour: green both, steel ground, lilac drone
       for (const th of things) {
         const d = Math.hypot(e - th.e, n - th.n);
@@ -129,6 +135,10 @@
   let infoKey = "", cardKey = "", priority = false, frame = 0;
   const acts = [...document.querySelectorAll(".act")];
 
+  const WIN = { main: OV.hiDPI($("#wMain")), g: OV.hiDPI($("#wG")), b: OV.hiDPI($("#wB")), a: OV.hiDPI($("#wA")) };
+  let mainView = null;
+  document.querySelectorAll(".win.small").forEach((w) => w.addEventListener("click", () => { mainView = mainView === w.dataset.v ? null : w.dataset.v; }));
+
   const sim = OV.mount({
     fps: 30,
     onFrame(st) {
@@ -139,6 +149,18 @@
       const pulse = el > 0 && el < 6 ? (el % 2) / 2 : null;
       const anchors = drawOverlay(st, pulse);
 
+      // camera windows
+      if (frame % 2 === 0) {
+        const auto = ["ground-1", "cam-b", "gimbal", "gimbal", "gimbal"][st.step], v = mainView || auto;
+        const hits = OV.drawCam(WIN.main.ctx, WIN.main.w, WIN.main.h, v, st);
+        $("#wMainT").textContent = OV.VIEWS[v];
+        $("#wMainS").textContent = mainView ? "Kept in focus" : hits.length ? `${hits[0].th.guess ? "Possible soldier?" : hits[0].th.what} ${OV.pct(hits[0].conf)}` : "Nothing detected";
+        if (frame % 6 === 0) [["g", "ground-1"], ["b", "cam-b"], ["a", "cam-a"]].forEach(([k, vv]) => {
+          OV.drawCam(WIN[k].ctx, WIN[k].w, WIN[k].h, vv, st, { watermark: false });
+          document.querySelector(`.win.small[data-v="${vv}"]`).classList.toggle("on", vv === v);
+        });
+      }
+
       // story pill
       const S = OV.STEPS[st.step];
       $("#sn").textContent = st.step + 1; $("#st").textContent = S.title; $("#sl").textContent = S.line;
@@ -146,7 +168,7 @@
 
       // radial: hub sits in clear sky, a dotted lead runs down to the person on the ground
       const f = st.focus, a = anchors[f.id], R = $("#radial");
-      const rx = 1290, ry = 190;
+      const rx = 850, ry = 140;
       R.style.left = rx + "px"; R.style.top = ry + "px";
       if (a) $("#lead").setAttribute("d", `M${rx + 260},${ry + 310} C ${rx + 260},${ry + 420} ${a.x + 40},${a.y - 80} ${a.x},${a.y}`);
       $("#hub").classList.toggle("both", f.status === "both");

@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>OneView stall screen: design directions</title>
-<link rel="stylesheet" href="assets/tokens.css?v=4">
+<link rel="stylesheet" href="assets/tokens.css?v=5">
 <style>
   body { background: var(--ink); overflow: auto; }
   main { max-width: 1240px; margin: 0 auto; padding: 56px 32px 80px; }
@@ -35,10 +35,21 @@
 <body>
 <main>
   <h1>OneView at the stall</h1>
-  <p class="lede">Four ways the desktop stall screen could show the ground node and drone node working as one system. All three run the same simulated story, using the same data shape as the drone station's <code>/api/unified</code>.</p>
+  <p class="lede">Five ways the desktop stall screen could show the ground node and drone node working as one system. All three run the same simulated story, using the same data shape as the drone station's <code>/api/unified</code>.</p>
   <p class="how">Each screen loops a 41-second story by itself. A presenter can step it with <kbd>←</kbd> <kbd>→</kbd> and pause with <kbd>Space</kbd>. Add <code>?kiosk</code> to the address to hide the controls. Built for one landscape desktop screen; the 1920×1080 layout scales to fit.</p>
 
   <div class="dirs">
+    <article class="dir">
+      <a class="shot" href="e-landscape/"><img src="shots/e.jpg" alt="Direction E: terraced landscape, two camera windows, radial review ring"></a>
+      <div>
+        <h2><small>E</small>Landscape</h2>
+        <p>D, cut down for a 27" monitor read from two metres. Terraced ground instead of a mountain, two big windows for what each node sees, and the radial ring for the decision. The eye goes step, windows, landscape, ring.</p>
+        <dl><dt>Strongest</dt><dd>Readable from a distance. One story, one path.</dd>
+          <dt>Risk</dt><dd>Less to explore for a visitor who wants detail.</dd>
+          <dt>Judge</dt><dd>Can you follow the whole story from 2 m without reading the small text?</dd></dl>
+        <a class="open" href="e-landscape/">Open E</a>
+      </div>
+    </article>
     <article class="dir">
       <a class="shot" href="d-command/"><img src="shots/d.jpg" alt="Direction D: point-cloud mountain with radial review menu and control dock"></a>
       <div>

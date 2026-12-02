@@ -1,0 +1,175 @@
+(function () {
+  const $ = (s) => document.querySelector(s);
+  const { clamp } = OV.util;
+  const hero = $("#hero").getContext("2d");
+
+  /* ---------- terraced landscape: low rolling ground in levels, all inside the frame ---------- */
+  function hash(x, y) { const s = Math.sin(x * 127.1 + y * 311.7) * 43758.5453; return s - Math.floor(s); }
+  function vnoise(x, y) {
+    const xi = Math.floor(x), yi = Math.floor(y), xf = x - xi, yf = y - yi;
+    const u = xf * xf * (3 - 2 * xf), v = yf * yf * (3 - 2 * yf);
+    const a = hash(xi, yi), b = hash(xi + 1, yi), c = hash(xi, yi + 1), d = hash(xi + 1, yi + 1);
+    return a + (b - a) * u + (c - a) * v + (a - b - c + d) * u * v;
+  }
+  const fbm = (x, y) => { let s = 0, a = 1, f = 1; for (let o = 0; o < 4; o++) { s += a * vnoise(x * f, y * f); a *= 0.5; f *= 2.03; } return s / 1.875; };
+  const sstep = (x, a, b) => { const t = clamp((x - a) / (b - a), 0, 1); return t * t * (3 - 2 * t); };
+
+  function raw(e, n) {
+    const wob = (fbm(e * 0.02 + 3, n * 0.02) - 0.5) * 30;           // terrace edges wander
+    const lv = 6 * sstep(n + wob, 34, 42) + 6 * sstep(n + wob * 0.8, 70, 78) + 5 * sstep(n + wob * 0.6, 104, 112);
+    const sides = 6 * sstep(Math.abs(e) + wob, 70, 92) + 4 * sstep(Math.abs(e) + wob, 120, 140);
+    const roll = (fbm(e * 0.05, n * 0.05) - 0.5) * 3;
+    const r = Math.hypot(e, (n - 6) * 1.2);
+    return Math.max(0, lv + sides + roll * sstep(r, 20, 40)) * sstep(r, 18, 32) + (fbm(e * 0.08, n * 0.08) - 0.5) * 1.2;
+  }
+  function height(e, n) { const h = raw(e, n); const q = Math.round(h / 3) * 3; return q + (h - q) * 0.3; } // gentle steps
+
+  const PTS = [];
+  for (let n = -30; n <= 150; n += n < 30 ? 1.1 : 0.9) for (let e = -175; e <= 175; e += n < 30 ? 1.2 : 0.95) {
+    const je = e + (hash(e, n) - 0.5) * 1.6, jn = n + (hash(n, e) - 0.5) * 1.6;
+    const h = height(je, jn);
+    const edge = clamp(Math.abs(height(je, jn + 1.2) - h) + Math.abs(height(je + 1.2, jn) - h), 0, 3) / 3; // brighten level edges
+    PTS.push([je, jn, h, edge]);
+  }
+
+  const cam = OV.makeCam({ e: 6, n: -112, z: 40, yaw: 0, pitch: 11, fov: 60, cy: 560 }, 1920, 1080);
+  const off = document.createElement("canvas"); off.width = 1920; off.height = 1080;
+  const octx = off.getContext("2d");
+  const COL = { both: [114, 215, 158], ground: [143, 182, 204], drone: [188, 166, 238] };
+
+  function renderLand(st) {
+    octx.clearRect(0, 0, 1920, 1080);
+    const bg = octx.createLinearGradient(0, 0, 0, 1080);
+    bg.addColorStop(0, "#050b0d"); bg.addColorStop(0.42, "#0a1c21"); bg.addColorStop(0.6, "#0b2025"); bg.addColorStop(1, "#060f12");
+    octx.fillStyle = bg; octx.fillRect(0, 0, 1920, 1080);
+    octx.globalCompositeOperation = "lighter";
+    for (const [e, n, h, edge] of PTS) {
+      const v = cam.p(e, n, h); if (!v || v.x < -4 || v.x > 1924 || v.y < -4 || v.y > 1084) continue;
+      const k = clamp(h / 18, 0, 1);
+      let r = 20 + 90 * k, g = 95 + 110 * k, b = 110 + 90 * k;
+      let a = (0.26 + 0.45 * k + 0.85 * edge) * clamp(1.4 - v.z / 320, 0.6, 1) * clamp((v.y - 380) / 170, 0.12, 1); // quiet behind the text and windows
+      for (const th of st.things) {
+        const d = Math.hypot(e - th.e, n - th.n);
+        if (d < 8) { const c = COL[th.status], w = 1 - d / 8; r += c[0] * w; g += c[1] * w * 0.6; b += c[2] * w; a += 0.45 * w; }
+      }
+      octx.fillStyle = `rgba(${r | 0},${g | 0},${b | 0},${clamp(a, 0, 1).toFixed(3)})`;
+      const s = clamp(v.s * 0.42, 1, 2.6);
+      octx.fillRect(v.x, v.y, s, s);
+    }
+    octx.globalCompositeOperation = "source-over";
+  }
+
+  function ring(ctx, ce, cn, rad) {
+    ctx.beginPath(); let on = false;
+    for (let a = 0; a <= 360; a += 4) {
+      const e = ce + rad * Math.sin(a * Math.PI / 180), n = cn + rad * Math.cos(a * Math.PI / 180);
+      const v = cam.p(e, n, height(e, n) + 0.15); if (!v) { on = false; continue; }
+      on ? ctx.lineTo(v.x, v.y) : ctx.moveTo(v.x, v.y); on = true;
+    }
+  }
+
+  function overlay(st, pulse) {
+    const ctx = hero, S = OV.SITE, dp = st.drone_pose;
+    ring(ctx, 0, 0, S.node.reach); ctx.setLineDash([8, 7]); ctx.strokeStyle = "rgba(143,182,204,.85)"; ctx.lineWidth = 2; ctx.stroke(); ctx.setLineDash([]);
+    const ra = S.restricted, q = [[ra.e0, ra.n0], [ra.e1, ra.n0], [ra.e1, ra.n1], [ra.e0, ra.n1]].map(([e, n]) => cam.p(e, n, 0.1));
+    if (q.every(Boolean)) { ctx.beginPath(); q.forEach((v, i) => (i ? ctx.lineTo(v.x, v.y) : ctx.moveTo(v.x, v.y))); ctx.closePath(); ctx.fillStyle = "rgba(241,171,61,.2)"; ctx.fill(); ctx.strokeStyle = "#f1ab3d"; ctx.lineWidth = 2; ctx.stroke(); }
+    const gn = cam.p(0, 0, 1.4);
+    if (gn) {
+      ctx.fillStyle = "#8fb6cc"; ctx.beginPath();
+      for (let k = 0; k < 6; k++) { const a = (k * 60 + 30) * Math.PI / 180; const x = gn.x + 12 * Math.cos(a), y = gn.y + 6 * Math.sin(a); k ? ctx.lineTo(x, y) : ctx.moveTo(x, y); }
+      ctx.closePath(); ctx.fill();
+      ctx.font = "600 20px Archivo, sans-serif"; ctx.fillStyle = "#d6e6ef"; ctx.textAlign = "right"; ctx.fillText("Ground node", gn.x - 20, gn.y + 6); ctx.textAlign = "left";
+    }
+    const dv = cam.p(dp.e, dp.n, dp.alt), dg = cam.p(dp.e, dp.n, 0);
+    if (dv && dg) {
+      ctx.strokeStyle = "rgba(188,166,238,.4)"; ctx.setLineDash([2, 5]); ctx.lineWidth = 1.5; ctx.beginPath(); ctx.moveTo(dv.x, dv.y); ctx.lineTo(dg.x, dg.y); ctx.stroke(); ctx.setLineDash([]);
+      if (st.payload.gimbal_follow) {
+        const f = st.focus, fv = cam.p(f.e, f.n, 1);
+        if (fv) { ctx.strokeStyle = "rgba(188,166,238,.9)"; ctx.lineWidth = 2.2; ctx.setLineDash([9, 7]); ctx.lineDashOffset = -st.t * 20; ctx.beginPath(); ctx.moveTo(dv.x, dv.y); ctx.lineTo(fv.x, fv.y); ctx.stroke(); ctx.setLineDash([]); ctx.lineDashOffset = 0; }
+      }
+      ctx.save(); ctx.translate(dv.x, dv.y); ctx.strokeStyle = "#ddd2ff"; ctx.fillStyle = "#bca6ee"; ctx.lineWidth = 2.4;
+      [[-1, -1], [1, -1], [1, 1], [-1, 1]].forEach(([sx, sy]) => { ctx.beginPath(); ctx.moveTo(0, 0); ctx.lineTo(sx * 18, sy * 9); ctx.stroke(); ctx.beginPath(); ctx.ellipse(sx * 18, sy * 9, 10, 3.2, 0, 0, 7); ctx.stroke(); });
+      ctx.beginPath(); ctx.arc(0, 0, 6, 0, 7); ctx.fill(); ctx.restore();
+      ctx.font = "600 20px Archivo, sans-serif"; ctx.fillStyle = "#ddd2ff"; ctx.fillText("Drone node", dv.x + 34, dv.y + 2);
+      ctx.font = "17px Archivo, sans-serif"; ctx.fillStyle = "#a99bc9"; ctx.fillText(`${dp.alt} m up`, dv.x + 34, dv.y + 24);
+    }
+    let focusPt = null;
+    for (const th of st.things) {
+      const hb = height(th.e, th.n), b = cam.p(th.e, th.n, hb), top = cam.p(th.e, th.n, hb + 4.5);
+      if (!b || !top) continue;
+      const cs = `rgb(${COL[th.status]})`, isF = th === st.focus;
+      ctx.strokeStyle = cs; ctx.lineWidth = 2; ctx.beginPath(); ctx.moveTo(b.x, b.y); ctx.lineTo(top.x, top.y); ctx.stroke();
+      if (isF && pulse != null) { ctx.globalAlpha = 1 - pulse; ctx.lineWidth = 2.5; ctx.beginPath(); ctx.ellipse(b.x, b.y, 12 + pulse * 80, (12 + pulse * 80) * 0.28, 0, 0, 7); ctx.stroke(); ctx.globalAlpha = 1; }
+      ctx.fillStyle = cs; ctx.beginPath(); ctx.arc(top.x, top.y, isF ? 9 : 6, 0, 7); ctx.fill();
+      if (isF) { ctx.strokeStyle = "#fff"; ctx.lineWidth = 2; ctx.beginPath(); ctx.arc(top.x, top.y, 14, 0, 7); ctx.stroke(); focusPt = top; }
+      else {
+        ctx.font = "600 19px Archivo, sans-serif"; ctx.fillStyle = "#e5eeec"; ctx.fillText(th.guess ? "Possible soldier?" : th.what, top.x + 12, top.y + 2);
+        ctx.font = "16px Archivo, sans-serif"; ctx.fillStyle = cs; ctx.fillText(OV.statusWord[th.status], top.x + 12, top.y + 22);
+      }
+    }
+    return focusPt;
+  }
+
+  /* ---------- windows ---------- */
+  const dcam = OV.hiDPI($("#dcam")), gcam = OV.hiDPI($("#gcam"));
+  const dots = [...$("#dots").children];
+  const acts = [...document.querySelectorAll(".act")];
+  let frame = 0, priority = false, infoKey = "";
+
+  const sim = OV.mount({
+    fps: 30,
+    onFrame(st) {
+      frame++;
+      if (frame % 8 === 1) renderLand(st);
+      hero.drawImage(off, 0, 0);
+      const s3 = OV.STEPS.slice(0, 3).reduce((a, s) => a + s.dur, 0) + 3.5, el = st.lt - s3;
+      const pulse = el > 0 && el < 6 ? (el % 2) / 2 : null;
+      const fp = overlay(st, pulse);
+      const f = st.focus, t = f.task, d = f.drone, cg = t && t.checks.ground;
+
+      // ① step
+      const S = OV.STEPS[st.step];
+      $("#sn").textContent = st.step + 1; $("#st").textContent = S.title; $("#sl").textContent = S.line;
+      dots.forEach((el2, i) => { el2.className = i < st.step ? "done" : ""; el2.innerHTML = i === st.step ? `<b style="width:${(st.p * 100).toFixed(1)}%"></b>` : ""; });
+
+      // ② windows (12 fps)
+      if (frame % 2 === 0) {
+        const dv = st.step === 0 ? "cam-a" : st.step === 1 ? "cam-b" : "gimbal";
+        OV.drawCam(dcam.ctx, dcam.w, dcam.h, dv, st);
+        OV.drawCam(gcam.ctx, gcam.w, gcam.h, "ground-1", st);
+        $("#dview").textContent = { "cam-a": "Camera A, straight down", "cam-b": "Turret camera B", gimbal: "Digital gimbal, zoomed" }[dv];
+        $("#dcap").innerHTML = st.step === 0 ? `Watching the whole site<small>Not asked to look yet</small>`
+          : st.step === 1 ? `Turning to look<small>Turret at ${Math.round(st.payload.turret_deg)}°, task D3 opened by itself</small>`
+          : `Person, ${OV.pct(d.conf)} sure<small>${d.det_looks} of ${d.looks} looks say person, ${d.pictures} pictures kept</small>`;
+        $("#gcap").innerHTML = cg ? `Confirmed<small>Same spot as the drone, 0.4 m apart</small>`
+          : f.ground.verified ? `Person, 83% sure<small>LiDAR and camera agree</small>`
+          : `Something, ${f.ground.lidar_range.toFixed(1)} m away<small>LiDAR only so far</small>`;
+      }
+
+      // ③ radial ring
+      $("#hub").classList.toggle("both", f.status === "both");
+      if (fp) $("#lead").setAttribute("d", `M${fp.x + 14},${fp.y} C ${fp.x + 200},${fp.y - 10} ${1290 + 240},${590 + 330} ${1290 + 240},${590 + 327}`);
+      const decided = t && t.decision;
+      acts.forEach((b) => {
+        const k = b.dataset.d, live = k === "priority" ? true : st.step === 4 && !decided;
+        b.classList.toggle("off", !live);
+        b.setAttribute("aria-pressed", k === "priority" ? String(priority) : String(decided === k));
+      });
+      const ik = [f.status, st.step, d && d.looks, decided, !!cg].join();
+      if (ik !== infoKey) {
+        infoKey = ik;
+        $("#info").innerHTML = `<div class="h">Person M2<span style="color:var(--${f.status})">${decided ? `Operator: ${decided}` : OV.statusWord[f.status]}</span></div>
+          <div class="why">Inside the restricted area</div>
+          <div class="cols"><div>Ground node<b style="color:var(--steel)">${cg ? "✓" : f.ground.verified ? "83%" : "…"}</b></div>
+          <div>Drone node<b style="color:var(--lilac)">${d ? OV.pct(d.conf) : "…"}</b></div>
+          <div>Together<b style="color:var(--${f.status})">${OV.pct(f.combined_conf)}</b></div></div>`;
+      }
+      if (frame % 15 === 0) $("#clock").textContent = OV.clock();
+    },
+  });
+  $("#radial").addEventListener("click", (e) => {
+    const b = e.target.closest(".act"); if (!b || b.classList.contains("off")) return;
+    if (b.dataset.d === "priority") { priority = !priority; return; }
+    sim.decide("D3", b.dataset.d); infoKey = "";
+  });
+})();

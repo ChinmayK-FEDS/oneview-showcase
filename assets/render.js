@@ -26,7 +26,7 @@
         if (cz < 0.3) return null;
         const cx = d[0] * r[0] + d[1] * r[1];
         const cy = d[0] * U[0] + d[1] * U[1] + d[2] * U[2];
-        return { x: w / 2 + (cx * focal) / cz, y: h / 2 - (cy * focal) / cz, s: focal / cz, z: cz };
+        return { x: w / 2 + (cx * focal) / cz, y: (o.cy ?? h / 2) - (cy * focal) / cz, s: focal / cz, z: cz };
       },
     };
   }

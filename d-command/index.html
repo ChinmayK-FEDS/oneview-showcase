@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>OneView · D · Command</title>
-<link rel="stylesheet" href="../assets/tokens.css?v=4">
+<link rel="stylesheet" href="../assets/tokens.css?v=5">
 <style>
   .stage { background: #060d10; }
   canvas.hero { position: absolute; inset: 0; width: 1920px; height: 1080px; }
@@ -68,6 +68,23 @@
   .act.yes { color: var(--both); }
   .act:hover:not(.off) { background: rgba(30, 48, 54, .8); }
   .act[aria-pressed="true"] { outline: 2px solid var(--both); }
+
+  /* camera windows */
+  .wins { position: absolute; right: 44px; top: 136px; width: 470px; z-index: 6; display: flex; flex-direction: column; gap: 10px; }
+  .win { overflow: hidden; border-radius: 12px; position: relative; padding: 0; }
+  .win.big { height: 330px; display: flex; flex-direction: column; }
+  .win .bar { display: flex; align-items: center; gap: 10px; padding: 10px 14px; font-size: 14px; }
+  .win .bar b { font-weight: 600; }
+  .win .bar span { margin-left: auto; color: var(--mute); }
+  .win .live { width: 8px; height: 8px; border-radius: 50%; background: var(--attn); box-shadow: 0 0 8px var(--attn); }
+  .win.big canvas { flex: 1; width: 100%; min-height: 0; display: block; }
+  .row3 { display: grid; grid-template-columns: repeat(3, 1fr); gap: 10px; }
+  .win.small { height: 104px; cursor: pointer; border: 2px solid transparent; }
+  .win.small.on { border-color: var(--lilac); }
+  .win.small canvas { width: 100%; height: 100%; display: block; }
+  .win.small small { position: absolute; left: 8px; bottom: 6px; font-size: 12px; text-shadow: 0 1px 2px #000; }
+  .win.nopic { height: 44px; cursor: default; }
+  .win.nopic .no-picture { font-size: 13px; }
 
   /* bottom dock */
   .dock { position: absolute; left: 44px; right: 44px; bottom: 30px; height: 318px; display: grid; grid-template-columns: 560px 1fr 520px; gap: 0; z-index: 5; padding: 0; overflow: hidden; }
@@ -136,6 +153,7 @@
 
 <div class="viewport"><div class="stage">
   <canvas class="hero" id="hero" width="1920" height="1080"></canvas>
+  <div style="position:absolute;inset:0;z-index:3;pointer-events:none;background:linear-gradient(90deg,rgba(5,11,13,.85) 0,rgba(5,11,13,.55) 420px,rgba(5,11,13,0) 640px)"></div>
   <svg class="overlay" width="1920" height="1080"><path id="lead" fill="none" stroke="#ffffff55" stroke-width="1.2" stroke-dasharray="3 5"/></svg>
 
   <div class="sim-banner"><b>Simulation</b> Simulated drone, site and people. Nothing on this screen is measured by real sensors. <span class="right">The system only observes. A person decides.</span></div>
@@ -175,6 +193,16 @@
     <button class="act glass" data-d="dismissed" style="left:318px;top:300px"><svg class="ico"><use href="#i-x"/></svg>Dismiss</button>
   </div>
 
+  <aside class="wins">
+    <div class="win big glass"><div class="bar"><i class="live"></i><b id="wMainT"></b><span id="wMainS"></span></div><canvas id="wMain"></canvas></div>
+    <div class="row3">
+      <div class="win small glass" data-v="ground-1"><canvas id="wG"></canvas><small>Ground cam 1</small></div>
+      <div class="win small glass" data-v="cam-b"><canvas id="wB"></canvas><small>Turret B</small></div>
+      <div class="win small glass" data-v="cam-a"><canvas id="wA"></canvas><small>Camera A</small></div>
+    </div>
+    <div class="win small glass nopic"><div class="no-picture">Ground cam 2: no picture</div></div>
+  </aside>
+
   <section class="dock glass">
     <section>
       <h2>Drone node<small>observes only, never moves the drone</small></h2>
@@ -209,8 +237,8 @@
 
   <div class="sim-frame"></div>
 </div></div>
-<script src="../assets/core.js?v=4"></script>
-<script src="../assets/render.js?v=4"></script>
-<script src="d.js?v=4"></script>
+<script src="../assets/core.js?v=5"></script>
+<script src="../assets/render.js?v=5"></script>
+<script src="d.js?v=5"></script>
 </body>
 </html>
