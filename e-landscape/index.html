@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>OneView · E · Landscape</title>
-<link rel="stylesheet" href="../assets/tokens.css?v=6">
+<link rel="stylesheet" href="../assets/tokens.css?v=8">
 <style>
   /* Sized for a 27" monitor read from 1.5–2 m: body 24px+, numbers 44px+ */
   .stage { background: #060d10; --mute: #b4c6c7; }
@@ -36,14 +36,19 @@
 
   /* ② the windows */
   .win { position: absolute; top: 134px; z-index: 5; padding: 12px; }
-  .win.d { left: 680px; width: 700px; }
-  .win.g { left: 1404px; width: 460px; }
+  .win.d { left: 680px; width: 640px; }
+  .win.g { left: 1340px; width: 524px; }
   .win .lbl { display: flex; align-items: center; gap: 10px; font-size: 21px; color: #f0f5f4; padding: 2px 6px 10px; }
   .win .lbl i { width: 11px; height: 11px; border-radius: 50%; }
   .win.d .lbl i { background: var(--lilac); } .win.g .lbl i { background: var(--steel); }
   .win .lbl span { margin-left: auto; color: var(--mute); font-size: 17px; }
   .win .view { height: 292px; border-radius: 10px; overflow: hidden; position: relative; background: #000; }
-  .win.g .view { height: 292px; }
+  .quad { height: 292px; display: grid; grid-template-columns: 1fr 1fr; grid-template-rows: 1fr 1fr; gap: 6px; }
+  .q { position: relative; border-radius: 8px; overflow: hidden; background: #000; outline: 2px solid transparent; outline-offset: -2px; }
+  .q.hit { outline-color: var(--steel); }
+  .q canvas { width: 100%; height: 100%; display: block; }
+  .q small { position: absolute; left: 6px; bottom: 5px; font-size: 15px; font-weight: 600; color: #fff; padding: 2px 7px; border-radius: 5px; background: rgba(4,10,12,.78); }
+  .q.hit small { color: #dff0fa; background: rgba(61,111,140,.9); }
   .win canvas { width: 100%; height: 100%; display: block; }
   .win .cap { padding: 14px 6px 4px; font-size: 28px; font-weight: 650; font-stretch: 90%; }
   .win .cap small { display: block; font-size: 20px; font-weight: 400; color: #c9d7d6; margin-top: 4px; font-stretch: 100%; }
@@ -112,8 +117,13 @@
     <div class="cap" id="dcap"></div>
   </section>
   <section class="win g glass">
-    <div class="lbl"><i></i>What the ground node sees<span>Camera 1</span></div>
-    <div class="view"><canvas id="gcam"></canvas></div>
+    <div class="lbl"><i></i>What the ground node sees<span>4 cameras, simulated</span></div>
+    <div class="quad" id="quad">
+      <div class="q"><canvas></canvas><small>Cam 1, north-east</small></div>
+      <div class="q"><canvas></canvas><small>Cam 2, south-east</small></div>
+      <div class="q"><canvas></canvas><small>Cam 3, south-west</small></div>
+      <div class="q"><canvas></canvas><small>Cam 4, north-west</small></div>
+    </div>
     <div class="cap" id="gcap"></div>
   </section>
 
@@ -129,8 +139,8 @@
   <div class="legend glass"><span><i style="background:var(--both)"></i>Seen by both</span><span><i style="background:var(--steel)"></i>Ground node</span><span><i style="background:var(--lilac)"></i>Drone only</span></div>
   <div class="sim-frame"></div>
 </div></div>
-<script src="../assets/core.js?v=6"></script>
-<script src="../assets/render.js?v=6"></script>
-<script src="e.js?v=6"></script>
+<script src="../assets/core.js?v=8"></script>
+<script src="../assets/render.js?v=8"></script>
+<script src="e.js?v=8"></script>
 </body>
 </html>

@@ -124,7 +124,8 @@
   }
 
   /* ---------- windows ---------- */
-  const dcam = OV.hiDPI($("#dcam")), gcam = OV.hiDPI($("#gcam"));
+  const dcam = OV.hiDPI($("#dcam"));
+  const quads = [...document.querySelectorAll("#quad .q")].map((el) => ({ el, c: OV.hiDPI(el.querySelector("canvas")) }));
   const dots = [...$("#dots").children];
   const acts = [...document.querySelectorAll(".act")];
   let frame = 0, priority = false, infoKey = "";
@@ -149,13 +150,18 @@
       if (frame % 2 === 0) {
         const dv = st.step === 0 ? "cam-a" : st.step === 1 ? "cam-b" : "gimbal";
         OV.drawCam(dcam.ctx, dcam.w, dcam.h, dv, st);
-        OV.drawCam(gcam.ctx, gcam.w, gcam.h, "ground-1", st);
+        let seenBy = 0;
+        quads.forEach((q, i) => {
+          const hits = OV.drawCam(q.c.ctx, q.c.w, q.c.h, "gcam-" + (i + 1), st, { watermark: false });
+          const hit = hits.length > 0; if (hit && !seenBy) seenBy = i + 1;
+          q.el.classList.toggle("hit", hit);
+        });
         $("#dview").textContent = { "cam-a": "Camera A, straight down", "cam-b": "Turret camera B", gimbal: "Digital gimbal, zoomed" }[dv];
         $("#dcap").innerHTML = st.step === 0 ? `Watching the whole site<small>Not asked to look yet</small>`
           : st.step === 1 ? `Turning to look<small>Turret at ${Math.round(st.payload.turret_deg)}°, task D3 opened by itself</small>`
           : `Person, ${OV.pct(d.conf)} sure<small>${d.det_looks} of ${d.looks} looks say person, ${d.pictures} pictures kept</small>`;
-        $("#gcap").innerHTML = cg ? `Confirmed<small>Same spot as the drone, 0.4 m apart</small>`
-          : f.ground.verified ? `Person, 83% sure<small>LiDAR and camera agree</small>`
+        $("#gcap").innerHTML = cg ? `Confirmed<small>Camera ${seenBy || 1} + LiDAR, same spot</small>`
+          : f.ground.verified ? `Person, 83% sure<small>Camera ${seenBy || 1} and LiDAR agree</small>`
           : `Something, ${f.ground.lidar_range.toFixed(1)} m away<small>LiDAR only so far</small>`;
       }
 

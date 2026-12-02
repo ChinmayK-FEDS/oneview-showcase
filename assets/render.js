@@ -124,6 +124,10 @@
       const tgt = opt.target || (st.payload.gimbal_follow ? f : { e: dp.e, n: dp.n + 5 });
       const dx = tgt.e - dp.e, dy = tgt.n - dp.n, dist = Math.hypot(dx, dy);
       o = { e: dp.e, n: dp.n, z: dp.alt, yaw: Math.atan2(dx, dy) / D2R, pitch: Math.atan2(dp.alt, dist) / D2R, fov: opt.target || st.payload.gimbal_follow ? (Math.hypot(dx, dy) > 20 ? 22 : 30) : 60 };
+    } else if (view.startsWith("gcam-")) {
+      // the ground node's own cameras: 4 faces of the enclosure, 90° apart, 110° lenses
+      const k = +view.slice(5) - 1;
+      o = { e: 0, n: 0, z: 1.5, yaw: OV.GCAM_YAW[k], pitch: 8, fov: 110 };
     } else {
       o = { e: -1.2, n: -2.5, z: 1.6, yaw: 18, pitch: 9, fov: 100 };
     }
@@ -134,9 +138,11 @@
     let hits = [];
     for (const b of boxes) {
       const th = b.th;
-      if (view === "ground-1" && th.id !== "M2") continue; // ground camera only covers its zone
-      if (view !== "ground-1" && !th.drone) continue;
-      const conf = view === "ground-1" ? th.ground && th.ground.cam_conf : th.drone && th.drone.conf;
+      const isG = view === "ground-1" || view.startsWith("gcam-");
+      if (isG && th.id !== "M2") continue; // ground cameras only cover their own zone
+      if (!isG && !th.drone) continue;
+      if (isG && (b.x < 0 || b.x > w)) continue;
+      const conf = isG ? th.ground && th.ground.cam_conf : th.drone && th.drone.conf;
       if (!conf) continue;
       const c = COL[th.status];
       const r = b.r;
@@ -164,6 +170,8 @@
     return hits;
   };
   OV.makeCam = makeCam;
+  OV.GCAM_YAW = [20, 110, 200, 290];
+  OV.GCAM_DIR = ["north-east", "south-east", "south-west", "north-west"];
   OV.SHORT = { "cam-a": "Drone, down", "cam-b": "Drone, turret", gimbal: "Gimbal", "ground-1": "Ground cam 1" };
   OV.VIEWS = {
     "cam-a": "Drone camera A, straight down",
