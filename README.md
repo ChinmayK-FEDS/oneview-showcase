@@ -1,11 +1,11 @@
 # OneView stall screen: design directions
 
-Design exploration for the OneView desktop screen at the FEDS stall. Two directions, one shared simulated story.
+Design exploration for the OneView desktop screen at the FEDS stall. Four versions, one shared simulated story.
 
 - `index.html`: gallery and review notes
-- `e-landscape/`: terraced landscape, two camera windows, radial review ring (27" monitor)
-- `f-blueprint/`, `g-blueprint-night/`: E in the two wall-flex styles, built by `tools/build_themes.py` from E's page
-- `c-evidence/`: camera wall, merged evidence table, detail drawer, timeline
+- `a-evidence/`: A, camera wall, merged evidence table, detail drawer, timeline
+- `b-landscape/`: B, terraced landscape, two camera windows (ground node's 4 cameras), radial review ring, sized for a 27" monitor
+- `c-blueprint-light/`, `d-blueprint-night/`: C and D, B in the two wall-flex styles, built by `tools/build_themes.py` from B's page
 - `assets/core.js`: the scripted simulation. Its state follows the shape of `GET /api/unified` on the drone station (port 8791), so a chosen screen can be pointed at the real `/ws` by swapping the data source.
 - `assets/render.js`: simulated camera pictures, 2D shared map, 3D terrain
 - `assets/tokens.css`: colours, type, simulation banner

@@ -1,13 +1,13 @@
-"""Build the blueprint-themed copies of direction E from e-landscape/index.html.
+"""Build the blueprint-themed copies of direction B from b-landscape/index.html.
 
 Run from the repo root:  python3 tools/build_themes.py
-The pages share e-landscape/e.js; only the theme (CSS + window.OV_THEME) differs,
-so a fix to E's layout or story lands in every theme on the next build.
+The pages share b-landscape/landscape.js; only the theme (CSS + window.OV_THEME) differs,
+so a fix to B's layout or story lands in every theme on the next build.
 """
 import pathlib, re
 
 ROOT = pathlib.Path(__file__).resolve().parent.parent
-SRC = (ROOT / "e-landscape" / "index.html").read_text()
+SRC = (ROOT / "b-landscape" / "index.html").read_text()
 
 FONTS = '<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Lexend:wght@300..700&family=Doto:wght@900&display=swap">'
 
@@ -27,8 +27,8 @@ COMMON_CSS = """
 """
 
 THEMES = {
-    "f-blueprint": dict(
-        title="OneView · F · Blueprint light",
+    "c-blueprint-light": dict(
+        title="OneView · C · Blueprint light",
         cls="bp light",
         css="""
   .stage.light { background: #f5f8fc; color: #12355a; --mute: #4a6788; --steel: #2a7396; --lilac: #6a4fc4; --both: #18874f; --attn: #b06a00; --high: #d1342b; }
@@ -81,8 +81,8 @@ THEMES = {
   restrictFill: "rgba(209,52,43,.08)", restrictLine: "#d1342b", focusRing: "#12355a", brackets: "#d1342b"
 }""",
     ),
-    "g-blueprint-night": dict(
-        title="OneView · G · Blueprint night",
+    "d-blueprint-night": dict(
+        title="OneView · D · Blueprint night",
         cls="bp night",
         css="""
   .stage.night { background: #08132e; color: #eef3ff; --mute: #a9bde6; --steel: #8cc6ee; --lilac: #c3b0ff; --both: #6fe0a0; --attn: #f2b34a; --high: #ff5a4f; }
@@ -133,7 +133,7 @@ for slug, t in THEMES.items():
     h = h.replace('<div class="stage">', f'<div class="stage {t["cls"]}">', 1)
     h = re.sub(r'<div class="logo">.*?OneView</div>', LOGO, h, count=1, flags=re.S)
     h = h.replace('<div class="clock" id="clock"></div>', '<div class="clock" id="clock"></div>', 1)
-    h = h.replace('<script src="e.js', f'<script>window.OV_THEME = {t["theme"]};</script>\n<script src="../e-landscape/e.js', 1)
+    h = h.replace('<script src="landscape.js', f'<script>window.OV_THEME = {t["theme"]};</script>\n<script src="../b-landscape/landscape.js', 1)
     out = ROOT / slug
     out.mkdir(exist_ok=True)
     (out / "index.html").write_text(h)

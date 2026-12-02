@@ -3,9 +3,9 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>OneView · G · Blueprint night</title>
+<title>OneView · C · Blueprint light</title>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Lexend:wght@300..700&family=Doto:wght@900&display=swap">
-<link rel="stylesheet" href="../assets/tokens.css?v=11">
+<link rel="stylesheet" href="../assets/tokens.css?v=12">
 <style>
   /* Sized for a 27" monitor read from 1.5–2 m: body 24px+, numbers 44px+ */
   .stage { background: #060d10; --mute: #b4c6c7; }
@@ -96,31 +96,43 @@
   .stage.bp .info .cols b, .stage.bp .win .cap { font-weight: 600; }
   .stage.bp .hub .badge { color: #fff; }
 
-  .stage.night { background: #08132e; color: #eef3ff; --mute: #a9bde6; --steel: #8cc6ee; --lilac: #c3b0ff; --both: #6fe0a0; --attn: #f2b34a; --high: #ff5a4f; }
-  .night .scrim { background: radial-gradient(120% 100% at 0% 0%, rgba(8,19,46,.97) 45%, rgba(8,19,46,0) 100%); }
-  .night .glass { background: rgba(11,26,62,.92); backdrop-filter: blur(12px); border: 1px solid rgba(110,160,255,.28); }
-  .night .feds { background: #fff; color: #0b1a3e; }
-  .night .ov, .night .tagline { color: #eef3ff; }
-  .night .chip { color: #eef3ff; background: rgba(20,40,90,.6); border-color: rgba(110,160,255,.3); }
-  .night .chip small { color: #a9bde6; }
-  .night .step .of { color: #c2d2f2; }
-  .night .step p { color: #dfe8fb; }
-  .night .dots i { background: rgba(110,160,255,.2); }
-  .night .dots .done i { background: var(--both); }
-  .night .dots span { color: #93a9d6; }
-  .night .dots .done span { color: #dfe8fb; }
-  .night .win .lbl, .night .win .cap { color: #eef3ff; }
-  .night .win .cap small { color: #c2d2f2; }
-  .night .q small { background: rgba(8,19,46,.85); }
-  .night .q.hit small { background: #2f6fb0; color: #fff; }
-  .night .info .why { color: #d4e0f8; }
-  .night .hub { background: radial-gradient(circle at 50% 38%, #1f3d80, #0b1a3e); border: 1px solid rgba(110,160,255,.4); }
-  .night .act { color: #eef3ff; }
-  .night .act.yes { color: var(--both); }
-  .night .act.off, .night .act.yes.off { color: #8ea3cf; background: rgba(11,26,62,.9); }
-  .night .act:hover:not(.off) { background: rgba(30,60,130,.9); }
-  .night .legend { color: #eef3ff; }
-  .night #lead { stroke: rgba(150,190,255,.55); }
+  .stage.light { background: #f5f8fc; color: #12355a; --mute: #4a6788; --steel: #2a7396; --lilac: #6a4fc4; --both: #18874f; --attn: #b06a00; --high: #d1342b; }
+  .light .scrim { background: radial-gradient(120% 100% at 0% 0%, rgba(245,248,252,.97) 45%, rgba(245,248,252,0) 100%); }
+  .light .glass { background: rgba(255,255,255,.94); backdrop-filter: blur(10px); border: 1px solid #c9d8ea; box-shadow: 0 6px 24px rgba(29,79,128,.08); }
+  .light .feds { background: #1d4f80; color: #fff; }
+  .light .ov { color: #1d4f80; }
+  .light .tagline { color: #1d4f80; }
+  .light .top .clock { color: #1d4f80; }
+  .light .chip { color: #12355a; background: #fff; border-color: #c9d8ea; }
+  .light .chip small { color: #4a6788; }
+  .light .chip.next { color: #4a6788; }
+  .light .step .of { color: #3b5c80; }
+  .light .step h1 { color: #12355a; }
+  .light .step p { color: #1f3f63; }
+  .light .dots i { background: #d6e2f0; }
+  .light .dots .done i { background: var(--both); }
+  .light .dots span { color: #5a7798; }
+  .light .dots .done span { color: #1f3f63; }
+  .light .dots .now span { color: #12355a; }
+  .light .dots button:hover i { box-shadow: 0 0 0 2px #1d4f8055; }
+  .light .win .lbl { color: #12355a; }
+  .light .win .lbl span { color: #4a6788; }
+  .light .win .cap { color: #12355a; }
+  .light .win .cap small { color: #3b5c80; }
+  .light .q small { background: rgba(255,255,255,.92); color: #12355a; }
+  .light .q.hit { outline-color: #2a7396; }
+  .light .q.hit small { background: #2a7396; color: #fff; }
+  .light .info .h { color: #12355a; }
+  .light .info .why { color: #2b4b70; }
+  .light .hub { background: radial-gradient(circle at 50% 38%, #ffffff, #e4edf8); border: 1px solid #b9cde4; }
+  .light .hub .ico { color: #1d4f80; }
+  .light .hub.both { box-shadow: 0 0 0 3px var(--both), 0 0 40px rgba(24,135,79,.3); }
+  .light .act { color: #12355a; }
+  .light .act.yes { color: var(--both); }
+  .light .act.off, .light .act.yes.off { color: #7d93ad; background: rgba(255,255,255,.85); }
+  .light .act:hover:not(.off) { background: #eef4fb; }
+  .light .legend { color: #12355a; }
+  .light #lead { stroke: #1d4f8080; }
 </style>
 </head>
 <body>
@@ -132,7 +144,7 @@
   <symbol id="i-person" viewBox="0 0 24 24"><circle cx="12" cy="5.5" r="2.5"/><path d="M8.5 21l1-7-2-1 1.5-4.5h6L16.5 13l-2 1 1 7"/></symbol>
 </defs></svg>
 
-<div class="viewport"><div class="stage bp night">
+<div class="viewport"><div class="stage bp light">
   <canvas class="hero" id="hero" width="1920" height="1080"></canvas>
   <div class="scrim"></div>
   <svg class="overlay" width="1920" height="1080"><path id="lead" fill="none" stroke="#ffffff70" stroke-width="1.6" stroke-dasharray="4 6"/></svg>
@@ -182,19 +194,19 @@
   <div class="legend glass"><span><i style="background:var(--both)"></i>Seen by both</span><span><i style="background:var(--steel)"></i>Ground node</span><span><i style="background:var(--lilac)"></i>Drone only</span></div>
   <div class="sim-frame"></div>
 </div></div>
-<script src="../assets/core.js?v=11"></script>
-<script src="../assets/render.js?v=11"></script>
+<script src="../assets/core.js?v=12"></script>
+<script src="../assets/render.js?v=12"></script>
 <script>window.OV_THEME = {
-  mode: "wire", font: "Lexend", glow: true,
-  bg: ["#071129", "#0a1636", "#0b1a3e", "#071129"], grid: ["rgba(90,140,255,.05)", "rgba(90,140,255,.09)"], fade: "8,19,46",
-  line: (k, a) => `rgba(${Math.round(40 + 90 * k)},${Math.round(110 + 90 * k)},255,${(0.3 + 0.45 * k) * a})`,
-  slab: ["rgba(30,80,200,.22)", "rgba(80,150,255,.28)", "rgba(110,175,255,.85)"],
-  COL: { both: [111, 224, 160], ground: [140, 198, 238], drone: [195, 176, 255] },
-  LIGHT: { both: "#a6f2c6", ground: "#c4e2f6", drone: "#ddd1ff" },
-  text: "#f2f6ff", halo: "rgba(7,17,41,.94)", gnLabel: "#e3efff", droneLabel: "#efe8ff", droneSub: "#d1c4ff",
-  ring: "rgba(140,198,238,.85)", gnFill: "#8cc6ee", droneLine: "195,176,255", droneStroke: "#e0d6ff", droneFill: "#c3b0ff",
-  restrictFill: "rgba(255,90,79,.12)", restrictLine: "#ff5a4f", focusRing: "#ffffff", brackets: "#ff5a4f"
+  mode: "wire", font: "Lexend", glow: false,
+  bg: ["#f5f8fc", "#f5f8fc", "#f1f6fb", "#eef4fa"], grid: ["rgba(29,79,128,.05)", "rgba(29,79,128,.09)"], fade: "245,248,252",
+  line: (k, a) => `rgba(${Math.round(80 - 50 * k)},${Math.round(130 - 60 * k)},${Math.round(200 - 80 * k)},${(0.36 + 0.45 * k) * a})`,
+  slab: ["rgba(214,230,247,.7)", "rgba(29,79,128,.22)", "rgba(29,79,128,.5)"],
+  COL: { both: [24, 135, 79], ground: [42, 115, 150], drone: [106, 79, 196] },
+  LIGHT: { both: "#13703f", ground: "#205f7e", drone: "#5a40b0" },
+  text: "#12355a", halo: "rgba(245,248,252,.95)", gnLabel: "#12355a", droneLabel: "#3d2a8a", droneSub: "#5a4a9a",
+  ring: "rgba(29,79,128,.7)", gnFill: "#1d4f80", droneLine: "106,79,196", droneStroke: "#5a40b0", droneFill: "#6a4fc4",
+  restrictFill: "rgba(209,52,43,.08)", restrictLine: "#d1342b", focusRing: "#12355a", brackets: "#d1342b"
 };</script>
-<script src="../e-landscape/e.js?v=11"></script>
+<script src="../b-landscape/landscape.js?v=12"></script>
 </body>
 </html>
