@@ -4,6 +4,7 @@ Design exploration for the OneView desktop screen at the FEDS stall. Two directi
 
 - `index.html`: gallery and review notes
 - `e-landscape/`: terraced landscape, two camera windows, radial review ring (27" monitor)
+- `f-blueprint/`, `g-blueprint-night/`: E in the two wall-flex styles, built by `tools/build_themes.py` from E's page
 - `c-evidence/`: camera wall, merged evidence table, detail drawer, timeline
 - `assets/core.js`: the scripted simulation. Its state follows the shape of `GET /api/unified` on the drone station (port 8791), so a chosen screen can be pointed at the real `/ws` by swapping the data source.
 - `assets/render.js`: simulated camera pictures, 2D shared map, 3D terrain
