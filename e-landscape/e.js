@@ -126,6 +126,8 @@
   /* ---------- windows ---------- */
   const dcam = OV.hiDPI($("#dcam"));
   const quads = [...document.querySelectorAll("#quad .q")].map((el) => ({ el, c: OV.hiDPI(el.querySelector("canvas")) }));
+  const SHORT = ["Detect", "Cue drone", "Observe", "Cross-check", "Decide"];
+  $("#dots").innerHTML = SHORT.map((t, i) => `<button data-i="${i}" title="Go to step ${i + 1}"><i><b></b></i><span>${t}</span></button>`).join("");
   const dots = [...$("#dots").children];
   const acts = [...document.querySelectorAll(".act")];
   let frame = 0, priority = false, infoKey = "";
@@ -144,7 +146,7 @@
       // ① step
       const S = OV.STEPS[st.step];
       $("#sn").textContent = st.step + 1; $("#st").textContent = S.title; $("#sl").textContent = S.line;
-      dots.forEach((el2, i) => { el2.className = i < st.step ? "done" : ""; el2.innerHTML = i === st.step ? `<b style="width:${(st.p * 100).toFixed(1)}%"></b>` : ""; });
+      dots.forEach((el2, i) => { el2.className = i < st.step ? "done" : i === st.step ? "now" : ""; el2.querySelector("b").style.width = i === st.step ? (st.p * 100).toFixed(1) + "%" : "0"; });
 
       // ② windows (12 fps)
       if (frame % 2 === 0) {
@@ -186,6 +188,7 @@
       if (frame % 15 === 0) $("#clock").textContent = OV.clock();
     },
   });
+  $("#dots").addEventListener("click", (e) => { const b = e.target.closest("button"); if (b) { sim.jump(+b.dataset.i); infoKey = ""; } });
   $("#radial").addEventListener("click", (e) => {
     const b = e.target.closest(".act"); if (!b || b.classList.contains("off")) return;
     if (b.dataset.d === "priority") { priority = !priority; return; }
