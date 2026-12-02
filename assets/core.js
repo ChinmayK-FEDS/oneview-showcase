@@ -195,7 +195,7 @@
     const stage = document.querySelector(".stage");
     const fit = () => {
       const s = Math.min(innerWidth / 1920, innerHeight / 1080);
-      stage.style.transform = `scale(${s})`;
+      stage.style.transform = `translate(${(innerWidth - 1920 * s) / 2}px, ${(innerHeight - 1080 * s) / 2}px) scale(${s})`;
     };
     addEventListener("resize", fit); fit();
     if (new URLSearchParams(location.search).has("kiosk")) document.body.classList.add("kiosk");
