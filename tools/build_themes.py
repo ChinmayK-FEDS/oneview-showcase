@@ -33,7 +33,8 @@ THEMES = {
         css="""
   .stage.light { background: #f5f8fc; color: #12355a; --mute: #4a6788; --steel: #2a7396; --lilac: #6a4fc4; --both: #18874f; --attn: #b06a00; --high: #d1342b; }
   .light .scrim { background: radial-gradient(120% 100% at 0% 0%, rgba(245,248,252,.97) 45%, rgba(245,248,252,0) 100%); }
-  .light .glass { background: rgba(255,255,255,.94); backdrop-filter: blur(10px); border: 1px solid #c9d8ea; box-shadow: 0 6px 24px rgba(29,79,128,.08); }
+  .light .glass { background: #ffffff; backdrop-filter: none; border: 1px solid #c3d4e8; box-shadow: 0 1px 3px rgba(18,53,90,.10), 0 12px 32px rgba(18,53,90,.14); }
+  .stage.light .info { box-shadow: 0 1px 3px rgba(18,53,90,.12), 0 18px 44px rgba(18,53,90,.20); }
   .light .feds { background: #1d4f80; color: #fff; }
   .light .ov { color: #1d4f80; }
   .light .tagline { color: #1d4f80; }
@@ -87,7 +88,8 @@ THEMES = {
         css="""
   .stage.night { background: #08132e; color: #eef3ff; --mute: #a9bde6; --steel: #8cc6ee; --lilac: #c3b0ff; --both: #6fe0a0; --attn: #f2b34a; --high: #ff5a4f; }
   .night .scrim { background: radial-gradient(120% 100% at 0% 0%, rgba(8,19,46,.97) 45%, rgba(8,19,46,0) 100%); }
-  .night .glass { background: rgba(11,26,62,.92); backdrop-filter: blur(12px); border: 1px solid rgba(110,160,255,.28); }
+  .night .glass { background: rgba(12,28,68,.95); backdrop-filter: blur(12px); border: 1px solid rgba(120,170,255,.34); box-shadow: 0 2px 6px rgba(2,6,20,.55), 0 18px 46px rgba(2,6,20,.7); }
+  .stage.night .info { box-shadow: 0 2px 6px rgba(2,6,20,.6), 0 24px 56px rgba(2,6,20,.75); }
   .night .feds { background: #fff; color: #0b1a3e; }
   .night .ov, .night .tagline { color: #eef3ff; }
   .night .chip { color: #eef3ff; background: rgba(20,40,90,.6); border-color: rgba(110,160,255,.3); }

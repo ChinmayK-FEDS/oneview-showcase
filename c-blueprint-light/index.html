@@ -5,14 +5,15 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>OneView · C · Blueprint light</title>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Lexend:wght@300..700&family=Doto:wght@900&display=swap">
-<link rel="stylesheet" href="../assets/tokens.css?v=12">
+<link rel="stylesheet" href="../assets/tokens.css?v=13">
 <style>
   /* Sized for a 27" monitor read from 1.5–2 m: body 24px+, numbers 44px+ */
   .stage { background: #060d10; --mute: #b4c6c7; }
   .scrim { position: absolute; left: 0; top: 0; width: 760px; height: 640px; z-index: 4; pointer-events: none; background: radial-gradient(120% 100% at 0% 0%, rgba(5,11,13,.95) 45%, rgba(5,11,13,0) 100%); }
   canvas.hero { position: absolute; inset: 0; width: 1920px; height: 1080px; }
   svg.overlay { position: absolute; inset: 0; pointer-events: none; z-index: 4; }
-  .glass { background: rgba(9, 17, 20, .9); backdrop-filter: blur(16px); border: 1px solid #ffffff14; border-radius: 18px; }
+  .glass { background: rgba(9, 17, 20, .92); backdrop-filter: blur(16px); border: 1px solid #ffffff1f; border-radius: 18px;
+    box-shadow: 0 2px 6px rgba(0,0,0,.45), 0 18px 44px rgba(0,0,0,.55); }
   .ico { width: 26px; height: 26px; stroke: currentColor; fill: none; stroke-width: 1.7; stroke-linecap: round; stroke-linejoin: round; }
 
   .sim-banner { height: 30px; font-size: 15px; }
@@ -48,27 +49,29 @@
   .win .lbl i { width: 11px; height: 11px; border-radius: 50%; }
   .win.d .lbl i { background: var(--lilac); } .win.g .lbl i { background: var(--steel); }
   .win .lbl span { margin-left: auto; color: var(--mute); font-size: 17px; }
-  .win .view { height: 292px; border-radius: 10px; overflow: hidden; position: relative; background: #000; }
-  .quad { height: 292px; display: grid; grid-template-columns: 1fr 1fr; grid-template-rows: 1fr 1fr; gap: 6px; }
+  .win .view { height: 268px; border-radius: 10px; overflow: hidden; position: relative; background: #000; }
+  .quad { height: 268px; display: grid; grid-template-columns: 1fr 1fr; grid-template-rows: 1fr 1fr; gap: 6px; }
   .q { position: relative; border-radius: 8px; overflow: hidden; background: #000; outline: 2px solid transparent; outline-offset: -2px; }
   .q.hit { outline-color: var(--steel); }
   .q canvas { width: 100%; height: 100%; display: block; }
   .q small { position: absolute; left: 6px; bottom: 5px; font-size: 15px; font-weight: 600; color: #fff; padding: 2px 7px; border-radius: 5px; background: rgba(4,10,12,.78); }
   .q.hit small { color: #dff0fa; background: rgba(61,111,140,.9); }
   .win canvas { width: 100%; height: 100%; display: block; }
-  .win .cap { padding: 14px 6px 4px; font-size: 28px; font-weight: 650; font-stretch: 90%; }
+  .win .cap { height: 82px; overflow: hidden; padding: 12px 6px 0; font-size: 28px; font-weight: 650; font-stretch: 90%; }
   .win .cap small { display: block; font-size: 20px; font-weight: 400; color: #c9d7d6; margin-top: 4px; font-stretch: 100%; }
 
   /* ③ the radial ring */
-  .radial { position: absolute; left: 1290px; top: 590px; width: 590px; height: 460px; z-index: 6; }
+  .radial { position: absolute; left: 1290px; top: 626px; width: 590px; height: 420px; z-index: 6; }
   .info { position: absolute; left: 40px; top: 0; width: 510px; padding: 16px 22px 18px; }
+  .stage .info { box-shadow: 0 2px 6px rgba(0,0,0,.5), 0 24px 56px rgba(0,0,0,.6); }
   .info .h { display: flex; align-items: baseline; gap: 12px; font-size: 26px; font-weight: 680; }
   .info .h span { margin-left: auto; font-size: 19px; font-weight: 600; }
   .info .why { font-size: 19px; color: #dbe6e4; margin-top: 2px; }
   .info .cols { display: grid; grid-template-columns: repeat(3, 1fr); gap: 12px; margin-top: 14px; }
   .info .cols div { font-size: 18px; color: var(--mute); }
-  .info .cols b { display: block; margin-top: 4px; font-size: 40px; font-weight: 720; font-stretch: 78%; line-height: 1; }
-  .hub { position: absolute; left: 240px; top: 272px; width: 110px; height: 110px; border-radius: 50%; display: grid; place-items: center;
+  .info .cols b.wait { font-size: 22px; font-weight: 500; color: var(--mute) !important; padding-top: 12px; }
+  .info .cols b { display: block; margin-top: 4px; min-height: 40px; font-size: 40px; font-weight: 720; font-stretch: 78%; line-height: 1; }
+  .hub { position: absolute; left: 240px; top: 246px; width: 110px; height: 110px; border-radius: 50%; display: grid; place-items: center;
     background: radial-gradient(circle at 50% 38%, #2c3f46, #0f1b1f); border: 1px solid #ffffff22; transition: box-shadow .6s; }
   .hub.both { box-shadow: 0 0 0 3px var(--both), 0 0 60px rgba(114,215,158,.5); }
   .hub .ico { width: 52px; height: 52px; color: #eaf3f2; }
@@ -98,7 +101,8 @@
 
   .stage.light { background: #f5f8fc; color: #12355a; --mute: #4a6788; --steel: #2a7396; --lilac: #6a4fc4; --both: #18874f; --attn: #b06a00; --high: #d1342b; }
   .light .scrim { background: radial-gradient(120% 100% at 0% 0%, rgba(245,248,252,.97) 45%, rgba(245,248,252,0) 100%); }
-  .light .glass { background: rgba(255,255,255,.94); backdrop-filter: blur(10px); border: 1px solid #c9d8ea; box-shadow: 0 6px 24px rgba(29,79,128,.08); }
+  .light .glass { background: #ffffff; backdrop-filter: none; border: 1px solid #c3d4e8; box-shadow: 0 1px 3px rgba(18,53,90,.10), 0 12px 32px rgba(18,53,90,.14); }
+  .stage.light .info { box-shadow: 0 1px 3px rgba(18,53,90,.12), 0 18px 44px rgba(18,53,90,.20); }
   .light .feds { background: #1d4f80; color: #fff; }
   .light .ov { color: #1d4f80; }
   .light .tagline { color: #1d4f80; }
@@ -185,17 +189,17 @@
   <div class="radial" id="radial">
     <div class="info glass" id="info"></div>
     <div class="hub" id="hub"><svg class="ico"><use href="#i-person"/></svg><span class="badge">Needs a person</span></div>
-    <button class="act glass yes" data-d="confirmed" style="left:40px;top:220px"><svg class="ico"><use href="#i-check"/></svg>Confirm</button>
-    <button class="act glass" data-d="watching" style="left:390px;top:220px"><svg class="ico"><use href="#i-eye"/></svg>Keep watching</button>
-    <button class="act glass" data-d="priority" style="left:40px;top:340px"><svg class="ico"><use href="#i-flag"/></svg>Mark priority</button>
-    <button class="act glass" data-d="dismissed" style="left:390px;top:340px"><svg class="ico"><use href="#i-x"/></svg>Dismiss</button>
+    <button class="act glass yes" data-d="confirmed" style="left:40px;top:196px"><svg class="ico"><use href="#i-check"/></svg>Confirm</button>
+    <button class="act glass" data-d="watching" style="left:390px;top:196px"><svg class="ico"><use href="#i-eye"/></svg>Keep watching</button>
+    <button class="act glass" data-d="priority" style="left:40px;top:308px"><svg class="ico"><use href="#i-flag"/></svg>Mark priority</button>
+    <button class="act glass" data-d="dismissed" style="left:390px;top:308px"><svg class="ico"><use href="#i-x"/></svg>Dismiss</button>
   </div>
 
   <div class="legend glass"><span><i style="background:var(--both)"></i>Seen by both</span><span><i style="background:var(--steel)"></i>Ground node</span><span><i style="background:var(--lilac)"></i>Drone only</span></div>
   <div class="sim-frame"></div>
 </div></div>
-<script src="../assets/core.js?v=12"></script>
-<script src="../assets/render.js?v=12"></script>
+<script src="../assets/core.js?v=13"></script>
+<script src="../assets/render.js?v=13"></script>
 <script>window.OV_THEME = {
   mode: "wire", font: "Lexend", glow: false,
   bg: ["#f5f8fc", "#f5f8fc", "#f1f6fb", "#eef4fa"], grid: ["rgba(29,79,128,.05)", "rgba(29,79,128,.09)"], fade: "245,248,252",
@@ -207,6 +211,6 @@
   ring: "rgba(29,79,128,.7)", gnFill: "#1d4f80", droneLine: "106,79,196", droneStroke: "#5a40b0", droneFill: "#6a4fc4",
   restrictFill: "rgba(209,52,43,.08)", restrictLine: "#d1342b", focusRing: "#12355a", brackets: "#d1342b"
 };</script>
-<script src="../b-landscape/landscape.js?v=12"></script>
+<script src="../b-landscape/landscape.js?v=13"></script>
 </body>
 </html>

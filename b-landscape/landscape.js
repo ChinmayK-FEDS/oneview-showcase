@@ -238,7 +238,7 @@
 
       // ③ radial ring
       $("#hub").classList.toggle("both", f.status === "both");
-      if (fp) $("#lead").setAttribute("d", `M${fp.x + 14},${fp.y} C ${fp.x + 200},${fp.y - 10} ${1290 + 240},${590 + 330} ${1290 + 240},${590 + 327}`);
+      if (fp) $("#lead").setAttribute("d", `M${fp.x + 14},${fp.y} C ${fp.x + 200},${fp.y - 10} ${1290 + 240},${626 + 304} ${1290 + 240},${626 + 301}`);
       const decided = t && t.decision;
       acts.forEach((b) => {
         const k = b.dataset.d, live = k === "priority" ? true : st.step === 4 && !decided;
@@ -250,8 +250,8 @@
         infoKey = ik;
         $("#info").innerHTML = `<div class="h">Person M2<span style="color:var(--${f.status})">${decided ? `Operator: ${decided}` : OV.statusWord[f.status]}</span></div>
           <div class="why">Inside the restricted area</div>
-          <div class="cols"><div>Ground node<b style="color:var(--steel)">${cg ? "✓" : f.ground.verified ? "83%" : "…"}</b></div>
-          <div>Drone node<b style="color:var(--lilac)">${d ? OV.pct(d.conf) : "…"}</b></div>
+          <div class="cols"><div>Ground node<b class="${cg || f.ground.verified ? "" : "wait"}" style="color:var(--steel)">${cg ? "✓" : f.ground.verified ? "83%" : "Waiting"}</b></div>
+          <div>Drone node<b class="${d ? "" : "wait"}" style="color:var(--lilac)">${d ? OV.pct(d.conf) : "Waiting"}</b></div>
           <div>Together<b style="color:var(--${f.status})">${OV.pct(f.combined_conf)}</b></div></div>`;
       }
       if (frame % 15 === 0) $("#clock").textContent = OV.clock();
