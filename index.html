@@ -1,0 +1,102 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>OneView stall screen: design directions</title>
+<link rel="stylesheet" href="assets/tokens.css">
+<style>
+  body { background: var(--ink); overflow: auto; }
+  main { max-width: 1240px; margin: 0 auto; padding: 56px 32px 80px; }
+  h1 { font-size: 56px; font-weight: 760; font-stretch: 78%; line-height: 1; margin: 0 0 14px; letter-spacing: -.01em; }
+  .lede { font-size: 20px; line-height: 1.5; color: #c4d3d1; max-width: 62ch; margin: 0 0 10px; }
+  .how { color: var(--mute); font-size: 16px; line-height: 1.5; max-width: 70ch; }
+  kbd { font: inherit; padding: 1px 7px; border-radius: 5px; border: 1px solid var(--line); background: #ffffff08; }
+
+  .dirs { display: grid; gap: 40px; margin-top: 48px; }
+  .dir { display: grid; grid-template-columns: 1.55fr 1fr; gap: 32px; align-items: start; }
+  .dir a.shot { display: block; border-radius: 14px; overflow: hidden; border: 1px solid #ffffff14; }
+  .dir a.shot img { display: block; width: 100%; height: auto; }
+  .dir a.shot:hover { border-color: var(--fog); }
+  .dir h2 { margin: 0; font-size: 34px; font-weight: 720; font-stretch: 82%; }
+  .dir h2 small { color: var(--mute); font-weight: 500; font-size: 20px; margin-right: 10px; }
+  .dir p { font-size: 17px; line-height: 1.5; color: #c4d3d1; margin: 10px 0; }
+  .dir dl { margin: 16px 0 0; display: grid; grid-template-columns: 96px 1fr; gap: 8px 14px; font-size: 15px; line-height: 1.45; }
+  .dir dt { color: var(--mute); }
+  .dir dd { margin: 0; }
+  .open { display: inline-block; margin-top: 18px; padding: 10px 16px; border-radius: 10px; background: var(--fog); color: var(--ink); font-weight: 650; text-decoration: none; }
+
+  section.notes { margin-top: 64px; display: grid; grid-template-columns: 1fr 1fr; gap: 40px; }
+  section.notes h3 { font-size: 22px; margin: 0 0 12px; font-weight: 680; }
+  section.notes li { font-size: 16px; line-height: 1.5; color: #c4d3d1; margin-bottom: 8px; }
+  footer { margin-top: 56px; color: var(--mute); font-size: 14px; }
+</style>
+</head>
+<body>
+<main>
+  <h1>OneView at the stall</h1>
+  <p class="lede">Three ways the desktop stall screen could show the ground node and drone node working as one system. All three run the same simulated story, using the same data shape as the drone station's <code>/api/unified</code>.</p>
+  <p class="how">Each screen loops a 41-second story by itself. A presenter can step it with <kbd>←</kbd> <kbd>→</kbd> and pause with <kbd>Space</kbd>. Add <code>?kiosk</code> to the address to hide the controls. Built for one landscape desktop screen; the 1920×1080 layout scales to fit.</p>
+
+  <div class="dirs">
+    <article class="dir">
+      <a class="shot" href="a-terrain/"><img src="shots/a.jpg" alt="Direction A: terrain hero with floating card"></a>
+      <div>
+        <h2><small>A</small>Terrain</h2>
+        <p>The site drawn as ridgelines, with the drone, the ground node's reach and every thing on it. A card floats next to the person the story is about and fills in as the nodes add evidence.</p>
+        <dl><dt>Strongest</dt><dd>Pulls people in from across the hall. Closest to the references.</dd>
+          <dt>Risk</dt><dd>The terrain is a hero, not data. Small text is hard to read from 3 m away.</dd>
+          <dt>Judge</dt><dd>Does the floating card explain "both nodes agree" without the left list?</dd></dl>
+        <a class="open" href="a-terrain/">Open A</a>
+      </div>
+    </article>
+    <article class="dir">
+      <a class="shot" href="b-story/"><img src="shots/b.jpg" alt="Direction B: daylight story with large step number"></a>
+      <div>
+        <h2><small>B</small>Daylight story</h2>
+        <p>A light screen for a bright hall. The current step is huge on the left. On the right, each sensor says what it knows, top to bottom, until OneView says "Seen by both". The evidence pictures arrive along the bottom.</p>
+        <dl><dt>Strongest</dt><dd>Clearest to a visitor with 10 seconds. Grows out of the visitor screen.</dd>
+          <dt>Risk</dt><dd>Least "defence-tech" looking. Light screens can feel like a slide.</dd>
+          <dt>Judge</dt><dd>Does the sensor ladder on the right make the fusion obvious?</dd></dl>
+        <a class="open" href="b-story/">Open B</a>
+      </div>
+    </article>
+    <article class="dir">
+      <a class="shot" href="c-evidence/"><img src="shots/c.jpg" alt="Direction C: camera wall with evidence table and timeline"></a>
+      <div>
+        <h2><small>C</small>Evidence wall</h2>
+        <p>The cameras lead. The merged evidence table sits beside them, with the thing detail drawer (both nodes side by side) and a timeline from detection to decision. This is the handover's FIRST list on one screen.</p>
+        <dl><dt>Strongest</dt><dd>Shows the real product, ready for a technical visitor or an investor.</dd>
+          <dt>Risk</dt><dd>Dense. Needs someone at the stall to walk people through it.</dd>
+          <dt>Judge</dt><dd>Click rows in the table. Is the drawer the right home for the joint report?</dd></dl>
+        <a class="open" href="c-evidence/">Open C</a>
+      </div>
+    </article>
+  </div>
+
+  <section class="notes">
+    <div>
+      <h3>Kept on every screen</h3>
+      <ul>
+        <li>Striped simulation banner and amber frame. Every picture says "Simulated picture".</li>
+        <li>Only observe, cue and verify. Actions are Confirm, Dismiss and Keep watching. No targeting language anywhere.</li>
+        <li>"Possible soldier" only as a guess, with the evidence behind it. Nothing about gender, age or side.</li>
+        <li>"No picture" instead of a frozen frame.</li>
+        <li>Green means seen by both, steel the ground node, lilac the drone only. Amber means a person is needed.</li>
+      </ul>
+    </div>
+    <div>
+      <h3>To decide together</h3>
+      <ul>
+        <li>Which direction, or which parts of each, go into the final screen.</li>
+        <li>The handover says the camera wall should put weapons first. On a stall screen that would cut away from the story. Story first, or the rule?</li>
+        <li>Dark or light, once we know the hall's lighting.</li>
+        <li>Whether the stall runs the live ground node next to this, on a second screen.</li>
+        <li>Fonts load from Google Fonts. For the stall we bundle them so the screen works offline.</li>
+      </ul>
+    </div>
+  </section>
+  <footer>FEDS, December 2026. Design exploration, not the product. All data on these pages is simulated.</footer>
+</main>
+</body>
+</html>

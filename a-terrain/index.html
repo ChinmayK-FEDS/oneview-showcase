@@ -1,0 +1,135 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>OneView · A · Terrain</title>
+<link rel="stylesheet" href="../assets/tokens.css">
+<style>
+  .hero { position: absolute; inset: 0; width: 1920px; height: 1080px; display: block; }
+
+  .top {
+    position: absolute; top: 34px; left: 0; right: 0; height: 76px; z-index: 5;
+    display: flex; align-items: center; gap: 28px; padding: 0 36px;
+    background: linear-gradient(#0a1417ee, #0a141700);
+  }
+  .mark { font-size: 34px; font-weight: 760; font-stretch: 82%; letter-spacing: -.01em; }
+  .mark span { color: var(--mute); font-weight: 400; font-stretch: 100%; font-size: 17px; margin-left: 12px; letter-spacing: 0; }
+  .top .where { margin-left: auto; color: var(--mute); font-size: 16px; }
+  .top .clock { font-size: 22px; font-weight: 600; font-stretch: 85%; color: var(--fog); }
+
+  .panel { position: absolute; background: var(--glass); backdrop-filter: blur(14px); border: 1px solid #ffffff12; border-radius: var(--r-l); }
+
+  /* the story */
+  .story { left: 32px; top: 128px; width: 404px; padding: 22px 22px 18px; }
+  .story h2 { margin: 0 0 14px; font-size: 18px; font-weight: 600; color: var(--mute); }
+  .story ol { list-style: none; margin: 0; padding: 0; }
+  .story li { display: grid; grid-template-columns: 38px 1fr; gap: 0 12px; padding: 10px 0; border-top: 1px solid #ffffff0d; color: var(--mute); }
+  .story li:first-child { border-top: 0; }
+  .story .n { font-size: 30px; font-weight: 700; font-stretch: 70%; line-height: 1; color: #ffffff30; }
+  .story .t { font-size: 19px; font-weight: 600; line-height: 1.25; align-self: center; }
+  .story li.done .n { color: var(--both); }
+  .story li.done .t { color: var(--fog); }
+  .story li.now .n { color: var(--attn); }
+  .story li.now .t { color: #fff; font-size: 24px; }
+  .story .line { grid-column: 2; font-size: 16px; line-height: 1.45; color: #c7d6d4; margin-top: 6px; display: none; max-width: 32ch; }
+  .story li.now .line { display: block; }
+  .story .bar { grid-column: 2; height: 3px; background: #ffffff14; border-radius: 2px; margin-top: 12px; display: none; overflow: hidden; }
+  .story li.now .bar { display: block; }
+  .story .bar i { display: block; height: 100%; background: var(--attn); width: 0; }
+
+  /* cameras */
+  .cams { right: 32px; top: 128px; width: 470px; padding: 14px; }
+  .cams .big { position: relative; border-radius: 12px; overflow: hidden; height: 290px; }
+  .cams canvas { width: 100%; height: 100%; display: block; }
+  .cams .cap { display: flex; justify-content: space-between; align-items: baseline; padding: 10px 4px 12px; font-size: 15px; }
+  .cams .cap b { font-weight: 600; }
+  .cams .cap span { color: var(--mute); }
+  .thumbs { display: grid; grid-template-columns: repeat(4, 1fr); gap: 8px; }
+  .thumb { border-radius: 8px; overflow: hidden; height: 78px; position: relative; border: 2px solid transparent; }
+  .thumb.on { border-color: var(--lilac); }
+  .thumb small { position: absolute; left: 6px; bottom: 5px; font-size: 12px; color: #fff; text-shadow: 0 1px 2px #000; }
+
+  /* floating card next to the thing */
+  .float { position: absolute; z-index: 6; width: 380px; padding: 18px 20px; transition: opacity .4s; }
+  .float .head { display: flex; align-items: center; gap: 10px; }
+  .float .what { font-size: 26px; font-weight: 700; font-stretch: 85%; }
+  .float .id { color: var(--mute); font-size: 16px; }
+  .float .why { color: #c7d6d4; font-size: 16px; margin: 4px 0 14px; }
+  .nodes { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+  .node { border-radius: 12px; padding: 10px 12px; background: #ffffff08; border-left: 3px solid; }
+  .node.g { border-color: var(--steel); } .node.d { border-color: var(--lilac); }
+  .node .who { font-size: 13px; color: var(--mute); }
+  .node .v { font-size: 19px; font-weight: 650; margin-top: 2px; }
+  .node .s { font-size: 14px; color: var(--mute); margin-top: 2px; }
+  .together { display: flex; align-items: baseline; gap: 10px; margin-top: 14px; }
+  .together b { font-size: 44px; font-weight: 720; font-stretch: 75%; line-height: 1; }
+  .together span { color: var(--mute); font-size: 15px; max-width: 24ch; }
+  .acts { display: flex; gap: 8px; margin-top: 14px; }
+  .acts button { flex: 1; padding: 10px 0; border-radius: 10px; border: 1px solid var(--line); background: #ffffff08; font-size: 16px; font-weight: 600; }
+  .acts button.yes { background: var(--both); color: #0c2018; border-color: var(--both); }
+  .acts button[aria-pressed="true"] { outline: 2px solid #fff; }
+  .float .decided { margin-top: 12px; font-size: 15px; color: var(--both); }
+  svg.lead { position: absolute; inset: 0; z-index: 5; pointer-events: none; }
+
+  /* bottom dock */
+  .dock { left: 32px; right: 32px; bottom: 30px; height: 150px; display: grid; grid-template-columns: 170px 170px 170px 1fr; gap: 0; padding: 0; overflow: hidden; }
+  .stat { padding: 22px 24px; border-right: 1px solid #ffffff10; }
+  .stat b { display: block; font-size: 56px; font-weight: 720; font-stretch: 72%; line-height: 1; }
+  .stat span { display: block; margin-top: 10px; color: var(--mute); font-size: 15px; line-height: 1.3; }
+  .stat.both b { color: var(--both); } .stat.wait b { color: var(--attn); }
+  .report { display: grid; grid-template-columns: 1fr auto; align-items: center; gap: 18px; padding: 16px 22px; }
+  .report .rt { font-size: 15px; color: var(--mute); }
+  .report .rh { font-size: 22px; font-weight: 650; margin: 4px 0 6px; }
+  .report .rd { font-size: 15px; color: #c7d6d4; }
+  .pics { display: flex; gap: 8px; }
+  .pic { width: 150px; height: 106px; border-radius: 8px; overflow: hidden; position: relative; }
+  .pic canvas { width: 100%; height: 100%; display: block; }
+  .pic small { position: absolute; left: 6px; top: 5px; font-size: 12px; padding: 1px 6px; border-radius: 4px; background: #0009; }
+  .pic.g small { color: var(--steel); } .pic.d small { color: var(--lilac); }
+  .empty { color: var(--mute); font-size: 17px; }
+</style>
+</head>
+<body>
+<div class="viewport"><div class="stage">
+  <canvas class="hero" id="hero" width="1920" height="1080"></canvas>
+  <svg class="lead" width="1920" height="1080"><line id="leadline" stroke="#ffffff70" stroke-width="1.5" /></svg>
+
+  <div class="sim-banner"><b>Simulation</b> Simulated drone, site and people. Nothing on this screen is measured by real sensors. <span class="right">The system only observes. A person decides.</span></div>
+
+  <header class="top">
+    <div class="mark">OneView<span>Two sensor nodes, one picture</span></div>
+    <div class="chips">
+      <span class="chip ground"><i></i>Ground node <small>LiDAR + cameras</small></span>
+      <span class="chip drone"><i></i>Drone node <small>2 cameras + turret</small></span>
+      <span class="chip next"><i></i>Vehicle node <small>next</small></span>
+    </div>
+    <div class="where">FEDS stall, IIT Bombay E-Summit</div>
+    <div class="clock" id="clock"></div>
+  </header>
+
+  <section class="panel story"><h2>What you are watching</h2><ol id="steps"></ol></section>
+
+  <section class="panel cams">
+    <div class="big"><canvas id="bigcam"></canvas></div>
+    <div class="cap"><b id="bigcap"></b><span id="bigsub"></span></div>
+    <div class="thumbs" id="thumbs"></div>
+  </section>
+
+  <section class="panel float" id="float"></section>
+
+  <section class="panel dock">
+    <div class="stat"><b id="sTracked">0</b><span>Things on the map</span></div>
+    <div class="stat both"><b id="sBoth">0</b><span>Seen by both nodes</span></div>
+    <div class="stat wait"><b id="sWait">0</b><span>Waiting for a person</span></div>
+    <div class="report" id="report"></div>
+  </section>
+
+  <div class="sim-frame"></div>
+</div></div>
+
+<script src="../assets/core.js"></script>
+<script src="../assets/render.js"></script>
+<script src="a.js"></script>
+</body>
+</html>
