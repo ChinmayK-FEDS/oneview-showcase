@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>OneView stall screen: design directions</title>
-<link rel="stylesheet" href="assets/tokens.css?v=3">
+<link rel="stylesheet" href="assets/tokens.css?v=4">
 <style>
   body { background: var(--ink); overflow: auto; }
   main { max-width: 1240px; margin: 0 auto; padding: 56px 32px 80px; }
@@ -35,10 +35,21 @@
 <body>
 <main>
   <h1>OneView at the stall</h1>
-  <p class="lede">Three ways the desktop stall screen could show the ground node and drone node working as one system. All three run the same simulated story, using the same data shape as the drone station's <code>/api/unified</code>.</p>
+  <p class="lede">Four ways the desktop stall screen could show the ground node and drone node working as one system. All three run the same simulated story, using the same data shape as the drone station's <code>/api/unified</code>.</p>
   <p class="how">Each screen loops a 41-second story by itself. A presenter can step it with <kbd>←</kbd> <kbd>→</kbd> and pause with <kbd>Space</kbd>. Add <code>?kiosk</code> to the address to hide the controls. Built for one landscape desktop screen; the 1920×1080 layout scales to fit.</p>
 
   <div class="dirs">
+    <article class="dir">
+      <a class="shot" href="d-command/"><img src="shots/d.jpg" alt="Direction D: point-cloud mountain with radial review menu and control dock"></a>
+      <div>
+        <h2><small>D</small>Command</h2>
+        <p>After your reference: a glowing point-cloud mountain behind the site, the sensors stacked on the left, a radial menu around the thing that needs a person, and a control dock along the bottom. Engage and disrupt controls are swapped for observe-only ones: follow task, park turret, ask the ground node to check.</p>
+        <dl><dt>Strongest</dt><dd>Looks like a finished product. The terrain is the stop-and-stare moment.</dd>
+          <dt>Risk</dt><dd>The story is a small pill, so it needs a presenter. Heaviest on the stall PC.</dd>
+          <dt>Judge</dt><dd>Is the radial menu clear about what a person can do, and what the system won't?</dd></dl>
+        <a class="open" href="d-command/">Open D</a>
+      </div>
+    </article>
     <article class="dir">
       <a class="shot" href="a-terrain/"><img src="shots/a.jpg" alt="Direction A: terrain hero with floating card"></a>
       <div>

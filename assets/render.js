@@ -163,6 +163,7 @@
     }
     return hits;
   };
+  OV.makeCam = makeCam;
   OV.SHORT = { "cam-a": "Drone, down", "cam-b": "Drone, turret", gimbal: "Gimbal", "ground-1": "Ground cam 1" };
   OV.VIEWS = {
     "cam-a": "Drone camera A, straight down",
