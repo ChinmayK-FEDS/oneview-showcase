@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>OneView · E · Landscape</title>
-<link rel="stylesheet" href="../assets/tokens.css?v=9">
+<link rel="stylesheet" href="../assets/tokens.css?v=10">
 <style>
   /* Sized for a 27" monitor read from 1.5–2 m: body 24px+, numbers 44px+ */
   .stage { background: #060d10; --mute: #b4c6c7; }
@@ -24,18 +24,18 @@
   .top .clock { margin-left: auto; font-size: 26px; font-weight: 600; font-stretch: 85%; }
 
   /* ① the step */
-  .step { position: absolute; left: 56px; top: 150px; width: 560px; z-index: 5; }
+  .step { position: absolute; left: 56px; top: 150px; width: 560px; height: 460px; z-index: 5; }
   .step .of { font-size: 23px; color: #c9d7d6; }
   .step .of b { color: var(--attn); font-weight: 700; }
   .step h1 { margin: 8px 0 16px; font-size: 62px; line-height: 1.02; font-weight: 700; font-stretch: 84%; letter-spacing: -.01em; }
   .step p { margin: 0; font-size: 26px; line-height: 1.4; color: #e1ebea; max-width: 25ch; }
-  .dots { display: flex; gap: 8px; margin-top: 30px; }
-  .dots button { flex: 1; background: none; border: 0; padding: 0 0 6px; text-align: left; cursor: pointer; border-radius: 6px; }
-  .dots i { display: block; height: 6px; border-radius: 3px; background: #ffffff1c; overflow: hidden; position: relative; transition: height .15s; }
-  .dots button:hover i { height: 10px; }
+  .dots { position: absolute; left: 0; right: 0; top: 400px; display: flex; gap: 8px; } /* fixed spot: never moves with the text above */
+  .dots button { flex: 1; background: none; border: 0; padding: 8px 0 6px; text-align: left; cursor: pointer; border-radius: 6px; }
+  .dots i { display: block; height: 6px; border-radius: 3px; background: #ffffff1c; overflow: hidden; position: relative; }
+  .dots button:hover i { box-shadow: 0 0 0 2px #ffffff40; }
   .dots .done i { background: var(--both); }
   .dots i b { position: absolute; inset: 0; width: 0; background: var(--attn); }
-  .dots span { display: block; margin-top: 10px; font-size: 16px; line-height: 1.2; color: #9fb2b3; }
+  .dots span { display: block; margin-top: 10px; font-size: 16px; line-height: 1.2; color: #9fb2b3; white-space: nowrap; }
   .dots .done span { color: #d9e6e4; }
   .dots .now span { color: #fff; font-weight: 650; }
 
@@ -144,8 +144,8 @@
   <div class="legend glass"><span><i style="background:var(--both)"></i>Seen by both</span><span><i style="background:var(--steel)"></i>Ground node</span><span><i style="background:var(--lilac)"></i>Drone only</span></div>
   <div class="sim-frame"></div>
 </div></div>
-<script src="../assets/core.js?v=9"></script>
-<script src="../assets/render.js?v=9"></script>
-<script src="e.js?v=9"></script>
+<script src="../assets/core.js?v=10"></script>
+<script src="../assets/render.js?v=10"></script>
+<script src="e.js?v=10"></script>
 </body>
 </html>
