@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>OneView · D · Blueprint night</title>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Lexend:wght@300..700&family=Doto:wght@900&display=swap">
-<link rel="stylesheet" href="../assets/tokens.css?v=13">
+<link rel="stylesheet" href="../assets/tokens.css?v=14">
 <style>
   /* Sized for a 27" monitor read from 1.5–2 m: body 24px+, numbers 44px+ */
   .stage { background: #060d10; --mute: #b4c6c7; }
@@ -43,12 +43,13 @@
 
   /* ② the windows */
   .win { position: absolute; top: 134px; z-index: 5; padding: 12px; }
-  .win.d { left: 680px; width: 640px; }
-  .win.g { left: 1340px; width: 524px; }
-  .win .lbl { display: flex; align-items: center; gap: 10px; font-size: 21px; color: #f0f5f4; padding: 2px 6px 10px; }
+  /* ground first, then drone: the order the system works in */
+  .win.g { left: 680px; width: 640px; }
+  .win.d { left: 1340px; width: 524px; }
+  .win .lbl { display: flex; align-items: center; gap: 10px; white-space: nowrap; font-size: 21px; color: #f0f5f4; padding: 2px 6px 10px; }
   .win .lbl i { width: 11px; height: 11px; border-radius: 50%; }
   .win.d .lbl i { background: var(--lilac); } .win.g .lbl i { background: var(--steel); }
-  .win .lbl span { margin-left: auto; color: var(--mute); font-size: 17px; }
+  .win .lbl span { margin-left: auto; color: var(--mute); font-size: 17px; overflow: hidden; text-overflow: ellipsis; }
   .win .view { height: 268px; border-radius: 10px; overflow: hidden; position: relative; background: #000; }
   .quad { height: 268px; display: grid; grid-template-columns: 1fr 1fr; grid-template-rows: 1fr 1fr; gap: 6px; }
   .q { position: relative; border-radius: 8px; overflow: hidden; background: #000; outline: 2px solid transparent; outline-offset: -2px; }
@@ -158,13 +159,8 @@
     <nav class="dots" id="dots" aria-label="Story steps"></nav>
   </section>
 
-  <section class="win d glass">
-    <div class="lbl"><i></i>What the drone sees<span id="dview"></span></div>
-    <div class="view"><canvas id="dcam"></canvas></div>
-    <div class="cap" id="dcap"></div>
-  </section>
   <section class="win g glass">
-    <div class="lbl"><i></i>What the ground node sees<span>4 cameras, simulated</span></div>
+    <div class="lbl"><i></i>1 · What the ground node sees<span>4 cameras, simulated</span></div>
     <div class="quad" id="quad">
       <div class="q"><canvas></canvas><small>Cam 1, north-east</small></div>
       <div class="q"><canvas></canvas><small>Cam 2, south-east</small></div>
@@ -172,6 +168,11 @@
       <div class="q"><canvas></canvas><small>Cam 4, north-west</small></div>
     </div>
     <div class="cap" id="gcap"></div>
+  </section>
+  <section class="win d glass">
+    <div class="lbl"><i></i>2 · What the drone sees<span id="dview"></span></div>
+    <div class="view"><canvas id="dcam"></canvas></div>
+    <div class="cap" id="dcap"></div>
   </section>
 
   <div class="radial" id="radial">
@@ -186,8 +187,8 @@
   <div class="legend glass"><span><i style="background:var(--both)"></i>Seen by both</span><span><i style="background:var(--steel)"></i>Ground node</span><span><i style="background:var(--lilac)"></i>Drone only</span></div>
   <div class="sim-frame"></div>
 </div></div>
-<script src="../assets/core.js?v=13"></script>
-<script src="../assets/render.js?v=13"></script>
+<script src="../assets/core.js?v=14"></script>
+<script src="../assets/render.js?v=14"></script>
 <script>window.OV_THEME = {
   mode: "wire", font: "Lexend", glow: true,
   bg: ["#071129", "#0a1636", "#0b1a3e", "#071129"], grid: ["rgba(90,140,255,.05)", "rgba(90,140,255,.09)"], fade: "8,19,46",
@@ -199,6 +200,6 @@
   ring: "rgba(140,198,238,.85)", gnFill: "#8cc6ee", droneLine: "195,176,255", droneStroke: "#e0d6ff", droneFill: "#c3b0ff",
   restrictFill: "rgba(255,90,79,.12)", restrictLine: "#ff5a4f", focusRing: "#ffffff", brackets: "#ff5a4f"
 };</script>
-<script src="../b-landscape/landscape.js?v=13"></script>
+<script src="../b-landscape/landscape.js?v=14"></script>
 </body>
 </html>

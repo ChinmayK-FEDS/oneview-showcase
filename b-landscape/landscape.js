@@ -227,7 +227,7 @@
           const hit = hits.length > 0; if (hit && !seenBy) seenBy = i + 1;
           q.el.classList.toggle("hit", hit);
         });
-        $("#dview").textContent = { "cam-a": "Camera A, straight down", "cam-b": "Turret camera B", gimbal: "Digital gimbal, zoomed" }[dv];
+        $("#dview").textContent = { "cam-a": "Camera A, down", "cam-b": "Turret camera B", gimbal: "Gimbal, zoomed" }[dv];
         $("#dcap").innerHTML = st.step === 0 ? `Watching the whole site<small>Not asked to look yet</small>`
           : st.step === 1 ? `Turning to look<small>Turret at ${Math.round(st.payload.turret_deg)}°, task D3 opened by itself</small>`
           : `Person, ${OV.pct(d.conf)} sure<small>${d.det_looks} of ${d.looks} looks say person, ${d.pictures} pictures kept</small>`;
