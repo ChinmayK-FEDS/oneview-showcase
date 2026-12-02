@@ -36,27 +36,40 @@
   const off = document.createElement("canvas"); off.width = 1920; off.height = 1080;
   const octx = off.getContext("2d");
   const COL = { both: [114, 215, 158], ground: [143, 182, 204], drone: [188, 166, 238] };
+  const LIGHT = { both: "#9ff0c0", ground: "#c4dcea", drone: "#dccfff" };
 
   function renderLand(st) {
     octx.clearRect(0, 0, 1920, 1080);
     const bg = octx.createLinearGradient(0, 0, 0, 1080);
-    bg.addColorStop(0, "#050b0d"); bg.addColorStop(0.42, "#0a1c21"); bg.addColorStop(0.6, "#0b2025"); bg.addColorStop(1, "#060f12");
+    bg.addColorStop(0, "#050b0d"); bg.addColorStop(0.55, "#081619"); bg.addColorStop(0.8, "#0a1b1f"); bg.addColorStop(1, "#060f12");
     octx.fillStyle = bg; octx.fillRect(0, 0, 1920, 1080);
     octx.globalCompositeOperation = "lighter";
     for (const [e, n, h, edge] of PTS) {
       const v = cam.p(e, n, h); if (!v || v.x < -4 || v.x > 1924 || v.y < -4 || v.y > 1084) continue;
       const k = clamp(h / 18, 0, 1);
       let r = 20 + 90 * k, g = 95 + 110 * k, b = 110 + 90 * k;
-      let a = (0.26 + 0.45 * k + 0.85 * edge) * clamp(1.4 - v.z / 320, 0.6, 1) * clamp((v.y - 380) / 170, 0.12, 1); // quiet behind the text and windows
+      const fx = (v.x - 900) / 950, fy = (v.y - 780) / 420, fall = clamp(1.35 - Math.sqrt(fx * fx + fy * fy), 0, 1); // the 3D space
+      let a = (0.24 + 0.36 * k + 0.6 * edge) * clamp(1.3 - v.z / 320, 0.55, 1) * fall; // quiet behind the text and windows
       for (const th of st.things) {
         const d = Math.hypot(e - th.e, n - th.n);
-        if (d < 8) { const c = COL[th.status], w = 1 - d / 8; r += c[0] * w; g += c[1] * w * 0.6; b += c[2] * w; a += 0.45 * w; }
+        if (d < 6) { const c = COL[th.status], w = 1 - d / 6; r += c[0] * w; g += c[1] * w * 0.6; b += c[2] * w; a += 0.3 * w * fall; }
       }
       octx.fillStyle = `rgba(${r | 0},${g | 0},${b | 0},${clamp(a, 0, 1).toFixed(3)})`;
-      const s = clamp(v.s * 0.42, 1, 2.6);
+      const s = clamp(v.s * 0.32, 0.9, 1.9);
       octx.fillRect(v.x, v.y, s, s);
     }
     octx.globalCompositeOperation = "source-over";
+    octx.save(); octx.translate(900, 790); octx.scale(1, 0.58);
+    const vg = octx.createRadialGradient(0, 0, 420, 0, 0, 1050);
+    vg.addColorStop(0, "rgba(5,11,13,0)"); vg.addColorStop(0.6, "rgba(5,11,13,.45)"); vg.addColorStop(1, "rgba(5,11,13,.96)");
+    octx.fillStyle = vg; octx.fillRect(-1400, -2600, 2800, 5200); octx.restore();
+  }
+
+  // every label on the landscape gets a dark halo so it reads over the points
+  function label(ctx, text, x, y, font, color, align = "left") {
+    ctx.font = font; ctx.textAlign = align; ctx.lineJoin = "round";
+    ctx.lineWidth = 6; ctx.strokeStyle = "rgba(4,10,12,.92)"; ctx.strokeText(text, x, y);
+    ctx.fillStyle = color; ctx.fillText(text, x, y); ctx.textAlign = "left";
   }
 
   function ring(ctx, ce, cn, rad) {
@@ -78,7 +91,7 @@
       ctx.fillStyle = "#8fb6cc"; ctx.beginPath();
       for (let k = 0; k < 6; k++) { const a = (k * 60 + 30) * Math.PI / 180; const x = gn.x + 12 * Math.cos(a), y = gn.y + 6 * Math.sin(a); k ? ctx.lineTo(x, y) : ctx.moveTo(x, y); }
       ctx.closePath(); ctx.fill();
-      ctx.font = "600 20px Archivo, sans-serif"; ctx.fillStyle = "#d6e6ef"; ctx.textAlign = "right"; ctx.fillText("Ground node", gn.x - 20, gn.y + 6); ctx.textAlign = "left";
+      label(ctx, "Ground node", gn.x - 20, gn.y + 6, "600 21px Archivo, sans-serif", "#e4f0f6", "right");
     }
     const dv = cam.p(dp.e, dp.n, dp.alt), dg = cam.p(dp.e, dp.n, 0);
     if (dv && dg) {
@@ -90,8 +103,8 @@
       ctx.save(); ctx.translate(dv.x, dv.y); ctx.strokeStyle = "#ddd2ff"; ctx.fillStyle = "#bca6ee"; ctx.lineWidth = 2.4;
       [[-1, -1], [1, -1], [1, 1], [-1, 1]].forEach(([sx, sy]) => { ctx.beginPath(); ctx.moveTo(0, 0); ctx.lineTo(sx * 18, sy * 9); ctx.stroke(); ctx.beginPath(); ctx.ellipse(sx * 18, sy * 9, 10, 3.2, 0, 0, 7); ctx.stroke(); });
       ctx.beginPath(); ctx.arc(0, 0, 6, 0, 7); ctx.fill(); ctx.restore();
-      ctx.font = "600 20px Archivo, sans-serif"; ctx.fillStyle = "#ddd2ff"; ctx.fillText("Drone node", dv.x + 34, dv.y + 2);
-      ctx.font = "17px Archivo, sans-serif"; ctx.fillStyle = "#a99bc9"; ctx.fillText(`${dp.alt} m up`, dv.x + 34, dv.y + 24);
+      label(ctx, "Drone node", dv.x + 34, dv.y + 2, "600 21px Archivo, sans-serif", "#ece6ff");
+      label(ctx, `${dp.alt} m up`, dv.x + 34, dv.y + 26, "500 18px Archivo, sans-serif", "#d2c6f5");
     }
     let focusPt = null;
     for (const th of st.things) {
@@ -103,8 +116,8 @@
       ctx.fillStyle = cs; ctx.beginPath(); ctx.arc(top.x, top.y, isF ? 9 : 6, 0, 7); ctx.fill();
       if (isF) { ctx.strokeStyle = "#fff"; ctx.lineWidth = 2; ctx.beginPath(); ctx.arc(top.x, top.y, 14, 0, 7); ctx.stroke(); focusPt = top; }
       else {
-        ctx.font = "600 19px Archivo, sans-serif"; ctx.fillStyle = "#e5eeec"; ctx.fillText(th.guess ? "Possible soldier?" : th.what, top.x + 12, top.y + 2);
-        ctx.font = "16px Archivo, sans-serif"; ctx.fillStyle = cs; ctx.fillText(OV.statusWord[th.status], top.x + 12, top.y + 22);
+        label(ctx, th.guess ? "Possible soldier?" : th.what, top.x + 12, top.y + 2, "600 21px Archivo, sans-serif", "#f2f7f6");
+        label(ctx, OV.statusWord[th.status], top.x + 12, top.y + 26, "500 18px Archivo, sans-serif", LIGHT[th.status]);
       }
     }
     return focusPt;
