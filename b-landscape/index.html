@@ -55,6 +55,7 @@
   .win.g { left: 680px; width: 640px; }
   .win.d { left: 1340px; width: 524px; }
   .win .lbl { display: flex; align-items: center; gap: 10px; white-space: nowrap; font-size: 21px; color: #f0f5f4; padding: 2px 6px 10px; }
+  .lbl .t, .det .h .t { font-weight: inherit; }
   .win .lbl i { width: 11px; height: 11px; border-radius: 50%; }
   .win.d .lbl i { background: var(--lilac); } .win.g .lbl i { background: var(--steel); }
   .win .lbl span { margin-left: auto; color: var(--mute); font-size: 17px; overflow: hidden; text-overflow: ellipsis; }
@@ -118,7 +119,7 @@
   </section>
 
   <section class="win g glass">
-    <div class="lbl"><i></i>1 · What the ground node sees<span>4 cameras, simulated</span></div>
+    <div class="lbl"><i></i><b class="t">1 · What the ground node sees</b><span>4 cameras, simulated</span></div>
     <div class="quad" id="quad">
       <div class="q"><canvas></canvas><small>Cam 1, north-east</small></div>
       <div class="q"><canvas></canvas><small>Cam 2, south-east</small></div>
@@ -128,13 +129,13 @@
     <div class="cap" id="gcap"></div>
   </section>
   <section class="win d glass">
-    <div class="lbl"><i></i>2 · What the drone sees<span class="mode" id="dmode"><em data-m="away">Away</em><em data-m="focus">Focused</em></span></div>
+    <div class="lbl"><i></i><b class="t">2 · What the drone sees</b><span class="mode" id="dmode"><em data-m="away">Away</em><em data-m="focus">Focused</em></span></div>
     <div class="view"><canvas id="dcam"></canvas></div>
     <div class="cap" id="dcap"></div>
   </section>
 
   <section class="det glass" aria-label="What has been detected">
-    <div class="h">What has been detected<span id="dcount"></span></div>
+    <div class="h"><b class="t">What has been detected</b><span id="dcount"></span></div>
     <ul id="dlist"></ul>
   </section>
   <div class="sim-frame"></div>

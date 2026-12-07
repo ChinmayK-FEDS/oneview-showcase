@@ -108,21 +108,36 @@
     octx.globalCompositeOperation = "source-over";
   }
 
-  function renderPoints(st) {
-    octx.globalCompositeOperation = "lighter";
+  /* the point landscape never changes, so it is drawn once into pixels and reused; only the glows move */
+  let PCACHE = null;
+  function pointLayer() {
+    const c = document.createElement("canvas"); c.width = 1920; c.height = 1080;
+    const cx = c.getContext("2d"), img = cx.createImageData(1920, 1080), buf = img.data;
     for (const [e, n, h, edge] of PTS) {
-      const v = cam.p(e, n, h); if (!v || v.x < -4 || v.x > 1924 || v.y < -4 || v.y > 1084) continue;
+      const v = cam.p(e, n, h); if (!v || v.x < 0 || v.x > 1918 || v.y < 0 || v.y > 1078) continue;
       const k = clamp(h / 18, 0, 1);
-      let r = 20 + 90 * k, g = 95 + 110 * k, b = 110 + 90 * k;
+      const [r, g, b] = TH.ptCol ? TH.ptCol(k, edge) : [20 + 90 * k, 95 + 110 * k, 110 + 90 * k];
       const fx = (v.x - 900) / 950, fy = (v.y - 780) / 420, fall = clamp(1.35 - Math.sqrt(fx * fx + fy * fy), 0, 1); // the 3D space
-      let a = (0.24 + 0.36 * k + 0.6 * edge) * clamp(1.3 - v.z / 320, 0.55, 1) * fall; // quiet behind the text and windows
-      for (const th of st.things) {
-        const d = Math.hypot(e - th.e, n - th.n);
-        if (d < 6) { const c = COL[th.status], w = 1 - d / 6; r += c[0] * w; g += c[1] * w * 0.6; b += c[2] * w; a += 0.3 * w * fall; }
+      const a = clamp((0.24 + 0.36 * k + 0.6 * edge) * clamp(1.3 - v.z / 320, 0.55, 1) * fall, 0, 1); // quiet behind the text and windows
+      if (a <= 0) continue;
+      const sz = v.s * 0.32 > 1.4 ? 2 : 1, x0 = v.x | 0, y0 = v.y | 0;
+      for (let dy = 0; dy < sz; dy++) for (let dx = 0; dx < sz; dx++) {
+        const i = ((y0 + dy) * 1920 + x0 + dx) * 4;
+        buf[i] = Math.min(255, buf[i] + r * a); buf[i + 1] = Math.min(255, buf[i + 1] + g * a); buf[i + 2] = Math.min(255, buf[i + 2] + b * a); buf[i + 3] = 255;
       }
-      octx.fillStyle = `rgba(${r | 0},${g | 0},${b | 0},${clamp(a, 0, 1).toFixed(3)})`;
-      const s = clamp(v.s * 0.32, 0.9, 1.9);
-      octx.fillRect(v.x, v.y, s, s);
+    }
+    cx.putImageData(img, 0, 0);
+    return c;
+  }
+  function renderPoints(st) {
+    PCACHE = PCACHE || pointLayer();
+    octx.globalCompositeOperation = "lighter";
+    octx.drawImage(PCACHE, 0, 0);
+    for (const th of st.things) { // a soft glow of the thing's colour on the ground under it
+      const c = COL[th.status], v = cam.p(th.e, th.n, height(th.e, th.n)); if (!v) continue;
+      const r = Math.max(16, v.s * 5), gr = octx.createRadialGradient(v.x, v.y, 0, v.x, v.y, r);
+      gr.addColorStop(0, `rgba(${c},.5)`); gr.addColorStop(1, `rgba(${c},0)`);
+      octx.save(); octx.translate(v.x, v.y); octx.scale(1, 0.35); octx.translate(-v.x, -v.y); octx.fillStyle = gr; octx.beginPath(); octx.arc(v.x, v.y, r, 0, 7); octx.fill(); octx.restore();
     }
     octx.globalCompositeOperation = "source-over";
   }
@@ -248,7 +263,7 @@
 
       // ① step
       const S = STEP_TEXT[st.step];
-      $("#sn").textContent = st.step + 1; $("#st").textContent = S.title; $("#sl").textContent = S.line;
+      $("#sn").textContent = st.step + 1; $("#st").innerHTML = TH.redLast ? S.title.replace(/(\S+)$/, '<em class="hl">$1</em>') : S.title; $("#sl").textContent = S.line;
       dots.forEach((el2, i) => { el2.className = i < st.step ? "done" : i === st.step ? "now" : ""; el2.querySelector("b").style.width = i === st.step ? (st.p * 100).toFixed(1) + "%" : "0"; });
 
       // ② windows (12 fps)

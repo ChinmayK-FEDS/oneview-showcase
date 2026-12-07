@@ -122,15 +122,97 @@ THEMES = {
   restrictFill: "rgba(255,90,79,.12)", restrictLine: "#ff5a4f", focusRing: "#ffffff", brackets: "#ff5a4f"
 }""",
     ),
+    "e-print": dict(
+        title="OneView · E · Print",
+        cls="bp print",
+        fonts='<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Montserrat:ital,wght@0,400..800;1,600..900&family=Barlow+Condensed:ital,wght@1,700&family=Doto:wght@900&display=swap">',
+        logo='<div class="logo"><span class="feds">FEDS</span><span class="ov">ONEVIEW</span></div><div class="tagline">See. Understand. <em>Protect.</em></div>',
+        css="""
+  /* E: the print set. Black, dark mountain grain, white type, one red. */
+  .stage.print { --red: #ff3131; background: #050505; color: #f4f4f4; --mute: #a8a8a8; --steel: #9cc4dc; --lilac: #c9bcff; --both: #ffffff; --high: #ff3131; font-family: "Montserrat", "Segoe UI", sans-serif; letter-spacing: .015em; }
+  .print .scrim { background: radial-gradient(120% 100% at 0% 0%, rgba(5,5,5,.97) 45%, rgba(5,5,5,0) 100%); }
+  .print .glass { background: rgba(20,20,20,.94); backdrop-filter: blur(10px); border: 1px solid #2c2c2c; border-radius: 4px; box-shadow: 0 2px 6px rgba(0,0,0,.6), 0 20px 50px rgba(0,0,0,.75); }
+  .stage.print .info { box-shadow: none; }
+  /* red corner brackets, as on every print panel */
+  .print .win::after, .print .det::after { content: ""; position: absolute; inset: -12px; pointer-events: none;
+    --c: var(--red); --l: 34px; --w: 4px;
+    background:
+      linear-gradient(var(--c),var(--c)) 0 0/var(--l) var(--w), linear-gradient(var(--c),var(--c)) 0 0/var(--w) var(--l),
+      linear-gradient(var(--c),var(--c)) 100% 0/var(--l) var(--w), linear-gradient(var(--c),var(--c)) 100% 0/var(--w) var(--l),
+      linear-gradient(var(--c),var(--c)) 0 100%/var(--l) var(--w), linear-gradient(var(--c),var(--c)) 0 100%/var(--w) var(--l),
+      linear-gradient(var(--c),var(--c)) 100% 100%/var(--l) var(--w), linear-gradient(var(--c),var(--c)) 100% 100%/var(--w) var(--l);
+    background-repeat: no-repeat; }
+  .print .logo { gap: 22px; }
+  .print .feds { background: #fff; color: #000; font-size: 34px; padding: 8px 14px 8px 18px; }
+  .print .ov { position: relative; font-family: "Barlow Condensed", sans-serif; font-style: italic; font-weight: 700; font-size: 38px; letter-spacing: .04em; color: #fff; padding: 2px 16px; }
+  .print .ov::before, .print .ov::after { content: ""; position: absolute; top: -6px; bottom: -6px; width: 12px; border: 3px solid var(--red); }
+  .print .ov::before { left: 0; border-right: 0; } .print .ov::after { right: 0; border-left: 0; }
+  .stage.print .tagline { top: 28px; font-size: 21px; letter-spacing: .06em; color: #f4f4f4; }
+  .print .tagline em { font-style: normal; color: var(--red); font-weight: 700; }
+  .print .top .clock { display: none; }
+  .print .chip { color: #f4f4f4; background: transparent; border-color: #3a3a3a; border-radius: 4px; font-family: "Montserrat", sans-serif; }
+  .print .chip small { color: #8d8d8d; }
+  .stage.print .step h1 { font-weight: 800; font-style: italic; font-size: 60px; letter-spacing: -.005em; line-height: 1.04; color: #fff; }
+  .print .step h1 .hl { color: var(--red); font-style: italic; }
+  .print .step h1::after { content: ""; display: block; width: 150px; height: 5px; background: var(--red); margin-top: 20px; }
+  .print .step p { color: #e6e6e6; font-weight: 500; font-size: 25px; }
+  .print .dots { border-radius: 4px; }
+  .print .dots::before { background: #333; }
+  .print .dots em { background: #0c0c0c; border-color: #555; color: #bdbdbd; font-family: "Montserrat"; font-style: normal; }
+  .print .dots .done em { background: #fff; border-color: #fff; color: #000; }
+  .print .dots .done > i b { background: #fff; }
+  .print .dots .now em { background: var(--red); border-color: var(--red); color: #fff; box-shadow: 0 0 0 6px rgba(255,49,49,.2), 0 0 26px rgba(255,49,49,.5); }
+  .print .dots button > i b { background: var(--red); }
+  .print .dots span { color: #9a9a9a; }
+  .print .dots .done span { color: #e6e6e6; }
+  .print .dots .now span { color: #fff; }
+  .print .win .lbl, .print .det .h { font-style: italic; font-weight: 700; text-transform: uppercase; letter-spacing: .1em; font-size: 17px; color: #fff; }
+  .print .det .h { font-size: 20px; }
+  .print .lbl .t::before, .print .det .h .t::before { content: "[ "; color: var(--red); }
+  .print .lbl .t::after, .print .det .h .t::after { content: " ]"; color: var(--red); }
+  .print .det .h span { text-transform: none; letter-spacing: .02em; font-style: normal; }
+  .print .win .lbl > span:not(.mode) { text-transform: none; letter-spacing: .02em; font-style: normal; font-weight: 500; }
+  .print .win .cap { color: #fff; font-weight: 700; font-stretch: 100%; font-size: 27px; }
+  .print .win .cap small { color: #bdbdbd; font-weight: 500; }
+  .print .mode em { font-style: normal; letter-spacing: .04em; text-transform: none; border-color: #444; color: #a8a8a8; border-radius: 4px; }
+  .print .mode em.on { background: #fff; border-color: #fff; color: #000; }
+  .print .mode em.go { border-color: #fff; color: #fff; }
+  .print .q { border-radius: 2px; }
+  .print .q canvas, .print .win .view canvas { filter: saturate(.22) contrast(1.08); } /* near black-and-white, like the print photography */
+  .print .win .lbl > i { display: none; }
+  .print .win.g .lbl > span { display: none; }
+  .print .win .lbl { letter-spacing: .08em; font-size: 16px; }
+  .print .mode em { font-size: 15px; padding: 4px 10px; }
+  .print .q.hit { outline-color: var(--red); }
+  .print .q small { background: rgba(0,0,0,.8); border-radius: 2px; }
+  .print .q.hit small { background: var(--red); color: #fff; }
+  .print .win .view { border-radius: 2px; }
+  .print .det li { border-top-color: #2a2a2a; }
+  .print .det li b { font-weight: 700; }
+  .print .det li.focus { border-radius: 4px; background: rgba(255,49,49,.10); box-shadow: inset 0 0 0 1.5px rgba(255,49,49,.7); }
+  .print .det li.focus small.why { color: var(--red); }
+  .print #lead { stroke: rgba(255,49,49,.6); }
+""",
+        theme="""{
+  mode: "points", font: "Montserrat", glow: true, redLast: true,
+  bg: ["#030303", "#070707", "#0a0a0a", "#040404"], grid: null, fade: "5,5,5",
+  ptCol: (k, edge) => { const v = 120 + 150 * k + 90 * edge; return [v, v, v]; },
+  COL: { both: [255, 255, 255], ground: [156, 196, 220], drone: [201, 188, 255] },
+  LIGHT: { both: "#ffffff", ground: "#cfe3ef", drone: "#e2dbff" },
+  text: "#ffffff", halo: "rgba(0,0,0,.92)", gnLabel: "#ffffff", droneLabel: "#ffffff", droneSub: "#c9c9c9",
+  ring: "rgba(255,255,255,.55)", gnFill: "#ffffff", droneLine: "255,255,255", droneStroke: "#ffffff", droneFill: "#ffffff",
+  restrictFill: "rgba(255,49,49,.14)", restrictLine: "#ff3131", focusRing: "#ffffff", brackets: "#ff3131"
+}""",
+    ),
 }
 
 for slug, t in THEMES.items():
     h = SRC
     h = re.sub(r"<title>.*?</title>", f"<title>{t['title']}</title>", h)
-    h = h.replace('<link rel="stylesheet" href="../assets/tokens.css', FONTS + '\n<link rel="stylesheet" href="../assets/tokens.css', 1)
+    h = h.replace('<link rel="stylesheet" href="../assets/tokens.css', t.get('fonts', FONTS) + '\n<link rel="stylesheet" href="../assets/tokens.css', 1)
     h = h.replace("</style>", COMMON_CSS + t["css"] + "</style>", 1)
     h = h.replace('<div class="stage">', f'<div class="stage {t["cls"]}">', 1)
-    h = re.sub(r'<div class="logo">.*?OneView</div>', LOGO, h, count=1, flags=re.S)
+    h = re.sub(r'<div class="logo">.*?OneView</div>', t.get('logo', LOGO), h, count=1, flags=re.S)
     h = h.replace('<div class="clock" id="clock"></div>', '<div class="clock" id="clock"></div>', 1)
     h = h.replace('<script src="landscape.js', f'<script>window.OV_THEME = {t["theme"]};</script>\n<script src="../b-landscape/landscape.js', 1)
     out = ROOT / slug
