@@ -49,7 +49,9 @@
     PTS.push([je, jn, h, edge]);
   }
 
-  const cam = OV.makeCam({ e: 6, n: -112, z: 40, yaw: 0, pitch: 11, fov: 60, cy: 560 }, 1920, 1080);
+  // the scene sits low-left, in the open space under the step text and left of the detections list
+  const SX = 760, SY = 880; // centre of the lit 3D area on screen
+  const cam = OV.makeCam({ e: 16, n: -112, z: 40, yaw: 0, pitch: 11, fov: 60, cy: 650 }, 1920, 1080);
   const off = document.createElement("canvas"); off.width = 1920; off.height = 1080;
   const octx = off.getContext("2d");
   const COL = TH.COL, LIGHT = TH.LIGHT;
@@ -69,13 +71,13 @@
     }
     if (TH.mode === "wire") renderWire(st); else if (TH.mode === "contour") renderContour(st); else renderPoints(st);
     const vg0 = TH.fade;
-    octx.save(); octx.translate(900, 790); octx.scale(1, 0.58);
+    octx.save(); octx.translate(SX, SY + 10); octx.scale(1, 0.58);
     const vg = octx.createRadialGradient(0, 0, 420, 0, 0, 1050);
     vg.addColorStop(0, `rgba(${vg0},0)`); vg.addColorStop(0.6, `rgba(${vg0},.45)`); vg.addColorStop(1, `rgba(${vg0},.96)`);
     octx.fillStyle = vg; octx.fillRect(-1400, -2600, 2800, 5200); octx.restore();
   }
 
-  const fallAt = (x, y) => { const fx = (x - 900) / 950, fy = (y - 780) / 420; return clamp(1.35 - Math.sqrt(fx * fx + fy * fy), 0, 1); };
+  const fallAt = (x, y) => { const fx = (x - SX) / 950, fy = (y - SY) / 420; return clamp(1.35 - Math.sqrt(fx * fx + fy * fy), 0, 1); };
 
   /* blueprint wireframe: a slab of ground drawn as a grid, like the wall flexes */
   const W = { e0: -84, e1: 84, n0: -30, n1: 132, step: 4, sub: 1.5, base: -7 };
@@ -173,7 +175,7 @@
       const v = cam.p(e, n, h); if (!v || v.x < 0 || v.x > 1918 || v.y < 0 || v.y > 1078) continue;
       const k = clamp(h / 18, 0, 1);
       const [r, g, b] = TH.ptCol ? TH.ptCol(k, edge) : [20 + 90 * k, 95 + 110 * k, 110 + 90 * k];
-      const fx = (v.x - 900) / 950, fy = (v.y - 780) / 420, fall = clamp(1.35 - Math.sqrt(fx * fx + fy * fy), 0, 1); // the 3D space
+      const fx = (v.x - SX) / 950, fy = (v.y - SY) / 420, fall = clamp(1.35 - Math.sqrt(fx * fx + fy * fy), 0, 1); // the 3D space
       const a = clamp((0.24 + 0.36 * k + 0.6 * edge) * clamp(1.3 - v.z / 320, 0.55, 1) * fall, 0, 1); // quiet behind the text and windows
       if (a <= 0) continue;
       const sz = v.s * 0.32 > 1.4 ? 2 : 1, x0 = v.x | 0, y0 = v.y | 0;
