@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>OneView · C · Blueprint light</title>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Lexend:wght@300..700&family=Doto:wght@900&display=swap">
-<link rel="stylesheet" href="../assets/tokens.css?v=14">
+<link rel="stylesheet" href="../assets/tokens.css?v=15">
 <style>
   /* Sized for a 27" monitor read from 1.5–2 m: body 24px+, numbers 44px+ */
   .stage { background: #060d10; --mute: #b4c6c7; }
@@ -26,20 +26,29 @@
   .top .clock { margin-left: auto; font-size: 26px; font-weight: 600; font-stretch: 85%; }
 
   /* ① the step */
-  .step { position: absolute; left: 56px; top: 150px; width: 560px; height: 460px; z-index: 5; }
+  .step { position: absolute; left: 56px; top: 134px; width: 600px; height: 470px; z-index: 5; padding-top: 148px; }
+  .step .of { display: none; }
   .step .of { font-size: 23px; color: #c9d7d6; }
   .step .of b { color: var(--attn); font-weight: 700; }
-  .step h1 { margin: 8px 0 16px; font-size: 62px; line-height: 1.02; font-weight: 700; font-stretch: 84%; letter-spacing: -.01em; }
-  .step p { margin: 0; font-size: 26px; line-height: 1.4; color: #e1ebea; max-width: 25ch; }
-  .dots { position: absolute; left: 0; right: 0; top: 400px; display: flex; gap: 8px; } /* fixed spot: never moves with the text above */
-  .dots button { flex: 1; background: none; border: 0; padding: 8px 0 6px; text-align: left; cursor: pointer; border-radius: 6px; }
-  .dots i { display: block; height: 6px; border-radius: 3px; background: #ffffff1c; overflow: hidden; position: relative; }
-  .dots button:hover i { box-shadow: 0 0 0 2px #ffffff40; }
-  .dots .done i { background: var(--both); }
-  .dots i b { position: absolute; inset: 0; width: 0; background: var(--attn); }
-  .dots span { display: block; margin-top: 10px; font-size: 16px; line-height: 1.2; color: #9fb2b3; white-space: nowrap; }
-  .dots .done span { color: #d9e6e4; }
-  .dots .now span { color: #fff; font-weight: 650; }
+  .step h1 { margin: 0 0 16px; font-size: 62px; line-height: 1.02; font-weight: 700; font-stretch: 84%; letter-spacing: -.01em; }
+  .step p { margin: 0; font-size: 26px; line-height: 1.4; color: #e1ebea; max-width: 30ch; }
+  /* the 5 steps: numbered stepper on its own panel, fixed spot so it never moves with the text above */
+  .dots { position: absolute; left: -16px; top: 0; width: 600px; display: flex; padding: 18px 10px 16px; }
+  .dots::before { content: ""; position: absolute; left: 70px; right: 70px; top: 41px; height: 4px; border-radius: 2px; background: #ffffff24; }
+  .dots button { flex: 1; position: relative; background: none; border: 0; padding: 0; display: flex; flex-direction: column; align-items: center; cursor: pointer; border-radius: 10px; }
+  .dots button > i { position: absolute; left: 50%; right: -50%; top: 21px; height: 4px; border-radius: 2px; overflow: hidden; }
+  .dots button:last-child > i { display: none; }
+  .dots button > i b { position: absolute; inset: 0; width: 0; background: var(--attn); }
+  .dots .done > i b { width: 100% !important; background: var(--both); }
+  .dots em { position: relative; z-index: 1; width: 46px; height: 46px; border-radius: 50%; display: grid; place-items: center; font-style: normal; font-size: 22px; font-weight: 700;
+    border: 2.5px solid #ffffff55; background: #0b1418; color: #c9d7d6; transition: transform .25s, box-shadow .25s; }
+  .dots .done em { background: var(--both); border-color: var(--both); color: #06140d; }
+  .dots .now em { background: var(--attn); border-color: var(--attn); color: #1d1100; transform: scale(1.14); box-shadow: 0 0 0 6px rgba(241,171,61,.22), 0 0 26px rgba(241,171,61,.55); }
+  .dots span { display: block; margin-top: 12px; font-size: 19px; line-height: 1.2; color: #b4c6c7; white-space: nowrap; font-weight: 500; }
+  .dots .done span { color: #e1ebea; }
+  .dots .now span { color: #fff; font-weight: 700; }
+  .dots button:hover em { box-shadow: 0 0 0 4px #ffffff30; }
+  .dots .now:hover em { box-shadow: 0 0 0 6px rgba(241,171,61,.3), 0 0 26px rgba(241,171,61,.55); }
 
   /* ② the windows */
   .win { position: absolute; top: 134px; z-index: 5; padding: 12px; }
@@ -50,6 +59,10 @@
   .win .lbl i { width: 11px; height: 11px; border-radius: 50%; }
   .win.d .lbl i { background: var(--lilac); } .win.g .lbl i { background: var(--steel); }
   .win .lbl span { margin-left: auto; color: var(--mute); font-size: 17px; overflow: hidden; text-overflow: ellipsis; }
+  .mode { margin-left: auto; display: flex; gap: 6px; }
+  .mode em { font-style: normal; font-size: 17px; font-weight: 600; padding: 4px 12px; border-radius: 999px; border: 1.5px solid #ffffff30; color: var(--mute); }
+  .mode em.on { background: var(--lilac); border-color: var(--lilac); color: #160c33; }
+  .mode em.go { border-color: var(--lilac); color: var(--lilac); border-style: dashed; }
   .win .view { height: 268px; border-radius: 10px; overflow: hidden; position: relative; background: #000; }
   .quad { height: 268px; display: grid; grid-template-columns: 1fr 1fr; grid-template-rows: 1fr 1fr; gap: 6px; }
   .q { position: relative; border-radius: 8px; overflow: hidden; background: #000; outline: 2px solid transparent; outline-offset: -2px; }
@@ -61,33 +74,21 @@
   .win .cap { height: 82px; overflow: hidden; padding: 12px 6px 0; font-size: 28px; font-weight: 650; font-stretch: 90%; }
   .win .cap small { display: block; font-size: 20px; font-weight: 400; color: #c9d7d6; margin-top: 4px; font-stretch: 100%; }
 
-  /* ③ the radial ring */
-  .radial { position: absolute; left: 1290px; top: 626px; width: 590px; height: 420px; z-index: 6; }
-  .info { position: absolute; left: 40px; top: 0; width: 510px; padding: 16px 22px 18px; }
-  .stage .info { box-shadow: 0 2px 6px rgba(0,0,0,.5), 0 24px 56px rgba(0,0,0,.6); }
-  .info .h { display: flex; align-items: baseline; gap: 12px; font-size: 26px; font-weight: 680; }
-  .info .h span { margin-left: auto; font-size: 19px; font-weight: 600; }
-  .info .why { font-size: 19px; color: #dbe6e4; margin-top: 2px; }
-  .info .cols { display: grid; grid-template-columns: repeat(3, 1fr); gap: 12px; margin-top: 14px; }
-  .info .cols div { font-size: 18px; color: var(--mute); }
-  .info .cols b.wait { font-size: 22px; font-weight: 500; color: var(--mute) !important; padding-top: 12px; }
-  .info .cols b { display: block; margin-top: 4px; min-height: 40px; font-size: 40px; font-weight: 720; font-stretch: 78%; line-height: 1; }
-  .hub { position: absolute; left: 240px; top: 246px; width: 110px; height: 110px; border-radius: 50%; display: grid; place-items: center;
-    background: radial-gradient(circle at 50% 38%, #2c3f46, #0f1b1f); border: 1px solid #ffffff22; transition: box-shadow .6s; }
-  .hub.both { box-shadow: 0 0 0 3px var(--both), 0 0 60px rgba(114,215,158,.5); }
-  .hub .ico { width: 52px; height: 52px; color: #eaf3f2; }
-  .hub .badge { position: absolute; top: -14px; left: 50%; transform: translateX(-50%); padding: 3px 10px; border-radius: 999px; background: var(--high); color: #2a0d05; font-weight: 750; font-size: 15px; white-space: nowrap; }
-  .act { position: absolute; width: 160px; padding: 14px 10px; border-radius: 16px; font-size: 20px; font-weight: 600; display: flex; flex-direction: column; align-items: center; gap: 8px; color: #eef5f4; transition: opacity .4s; }
-  .act.off { pointer-events: none; color: #9fb2b3; background: rgba(9,17,20,.9); border-style: dashed; }
-  .act.off .ico { opacity: .6; }
-  .act.yes.off { color: #9fb2b3; }
-  .act.yes { color: var(--both); }
-  .act[aria-pressed="true"] { outline: 3px solid var(--both); }
-  .act:hover:not(.off) { background: rgba(32, 50, 56, .9); }
-  .who { position: absolute; left: 0; right: 0; bottom: 0; text-align: center; font-size: 18px; color: var(--mute); }
-
-  .legend { position: absolute; left: 56px; bottom: 40px; z-index: 5; display: flex; gap: 22px; font-size: 20px; color: #eef4f3; padding: 12px 18px; }
-  .legend i { display: inline-block; width: 13px; height: 13px; border-radius: 50%; margin-right: 8px; vertical-align: -1px; }
+  /* ③ what has been detected */
+  .det { position: absolute; left: 1290px; top: 600px; width: 574px; z-index: 6; padding: 18px 20px 10px; }
+  .det .h { display: flex; align-items: baseline; font-size: 26px; font-weight: 680; padding: 0 4px 10px; }
+  .det .h span { margin-left: auto; font-size: 18px; font-weight: 500; color: var(--mute); }
+  .det ul { list-style: none; margin: 0; padding: 0; }
+  .det li { display: grid; grid-template-columns: 14px 1fr auto; align-items: center; gap: 0 14px; padding: 12px 6px; border-top: 1px solid #ffffff1a; position: relative; }
+  .det li > i { width: 14px; height: 14px; border-radius: 50%; }
+  .det li b { display: block; font-size: 23px; font-weight: 650; line-height: 1.15; }
+  .det li small { display: block; font-size: 17px; color: var(--mute); margin-top: 3px; }
+  .det li .n { text-align: right; }
+  .det li .n b { font-size: 32px; font-weight: 720; font-stretch: 80%; line-height: 1; }
+  .det li .n small { margin-top: 2px; }
+  .det li.focus { margin: 0 -10px; padding: 12px 16px; border-radius: 12px; border-top-color: transparent; background: rgba(255,90,79,.10); box-shadow: inset 0 0 0 1.5px rgba(255,90,79,.55); }
+  .det li.focus + li { border-top-color: transparent; }
+  .det li.focus small.why { color: var(--high); font-weight: 600; }
 
   /* ---- blueprint theme, shared ---- */
   .stage.bp { font-family: "Lexend", "Segoe UI", sans-serif; letter-spacing: .01em; }
@@ -97,13 +98,10 @@
   .stage.bp .ov { font-size: 30px; font-weight: 600; }
   .stage.bp .tagline { position: absolute; right: 56px; top: 54px; font-size: 18px; z-index: 6; }
   .stage.bp .top .clock { margin-left: auto; margin-right: 0; }
-  .stage.bp .info .cols b, .stage.bp .win .cap { font-weight: 600; }
-  .stage.bp .hub .badge { color: #fff; }
 
   .stage.light { background: #f5f8fc; color: #12355a; --mute: #4a6788; --steel: #2a7396; --lilac: #6a4fc4; --both: #18874f; --attn: #b06a00; --high: #d1342b; }
   .light .scrim { background: radial-gradient(120% 100% at 0% 0%, rgba(245,248,252,.97) 45%, rgba(245,248,252,0) 100%); }
   .light .glass { background: #ffffff; backdrop-filter: none; border: 1px solid #c3d4e8; box-shadow: 0 1px 3px rgba(18,53,90,.10), 0 12px 32px rgba(18,53,90,.14); }
-  .stage.light .info { box-shadow: 0 1px 3px rgba(18,53,90,.12), 0 18px 44px rgba(18,53,90,.20); }
   .light .feds { background: #1d4f80; color: #fff; }
   .light .ov { color: #1d4f80; }
   .light .tagline { color: #1d4f80; }
@@ -114,12 +112,6 @@
   .light .step .of { color: #3b5c80; }
   .light .step h1 { color: #12355a; }
   .light .step p { color: #1f3f63; }
-  .light .dots i { background: #d6e2f0; }
-  .light .dots .done i { background: var(--both); }
-  .light .dots span { color: #5a7798; }
-  .light .dots .done span { color: #1f3f63; }
-  .light .dots .now span { color: #12355a; }
-  .light .dots button:hover i { box-shadow: 0 0 0 2px #1d4f8055; }
   .light .win .lbl { color: #12355a; }
   .light .win .lbl span { color: #4a6788; }
   .light .win .cap { color: #12355a; }
@@ -127,25 +119,27 @@
   .light .q small { background: rgba(255,255,255,.92); color: #12355a; }
   .light .q.hit { outline-color: #2a7396; }
   .light .q.hit small { background: #2a7396; color: #fff; }
-  .light .info .h { color: #12355a; }
-  .light .info .why { color: #2b4b70; }
-  .light .hub { background: radial-gradient(circle at 50% 38%, #ffffff, #e4edf8); border: 1px solid #b9cde4; }
-  .light .hub .ico { color: #1d4f80; }
-  .light .hub.both { box-shadow: 0 0 0 3px var(--both), 0 0 40px rgba(24,135,79,.3); }
-  .light .act { color: #12355a; }
-  .light .act.yes { color: var(--both); }
-  .light .act.off, .light .act.yes.off { color: #7d93ad; background: rgba(255,255,255,.85); }
-  .light .act:hover:not(.off) { background: #eef4fb; }
-  .light .legend { color: #12355a; }
+  .light .dots::before { background: #d6e2f0; }
+  .light .dots em { background: #fff; border-color: #9fb6d1; color: #4a6788; }
+  .light .dots .done em { background: var(--both); border-color: var(--both); }
+  .light .dots .now em { background: var(--attn); border-color: var(--attn); }
+  .light .dots .done em { color: #fff; }
+  .light .dots .now em { color: #3a2300; box-shadow: 0 0 0 6px rgba(176,106,0,.18), 0 0 22px rgba(176,106,0,.35); }
+  .light .dots span { color: #4a6788; }
+  .light .dots .done span { color: #1f3f63; }
+  .light .dots .now span { color: #12355a; }
+  .light .dots button:hover em { box-shadow: 0 0 0 4px #1d4f8030; }
+  .light .mode em { border-color: #c3d4e8; color: #4a6788; }
+  .light .mode em.on { background: var(--lilac); border-color: var(--lilac); color: #fff; }
+  .light .mode em.go { border-color: var(--lilac); color: var(--lilac); }
+  .light .det li { border-top-color: #dbe6f2; }
+  .light .det .h { color: #12355a; }
+  .light .det li.focus { background: rgba(209,52,43,.06); box-shadow: inset 0 0 0 1.5px rgba(209,52,43,.5); }
   .light #lead { stroke: #1d4f8080; }
 </style>
 </head>
 <body>
 <svg width="0" height="0" style="position:absolute"><defs>
-  <symbol id="i-check" viewBox="0 0 24 24"><path d="M5 12.5l4.5 4.5L19 7.5"/></symbol>
-  <symbol id="i-x" viewBox="0 0 24 24"><path d="M6 6l12 12M18 6L6 18"/></symbol>
-  <symbol id="i-eye" viewBox="0 0 24 24"><path d="M2 12s3.5-6 10-6 10 6 10 6-3.5 6-10 6-10-6-10-6z"/><circle cx="12" cy="12" r="2.5"/></symbol>
-  <symbol id="i-flag" viewBox="0 0 24 24"><path d="M5 21V4M5 4h11l-2 4 2 4H5"/></symbol>
   <symbol id="i-person" viewBox="0 0 24 24"><circle cx="12" cy="5.5" r="2.5"/><path d="M8.5 21l1-7-2-1 1.5-4.5h6L16.5 13l-2 1 1 7"/></symbol>
 </defs></svg>
 
@@ -168,7 +162,7 @@
     <div class="of">Step <b id="sn">1</b> of 5</div>
     <h1 id="st"></h1>
     <p id="sl"></p>
-    <nav class="dots" id="dots" aria-label="Story steps"></nav>
+    <nav class="dots glass" id="dots" aria-label="Story steps"></nav>
   </section>
 
   <section class="win g glass">
@@ -182,25 +176,19 @@
     <div class="cap" id="gcap"></div>
   </section>
   <section class="win d glass">
-    <div class="lbl"><i></i>2 · What the drone sees<span id="dview"></span></div>
+    <div class="lbl"><i></i>2 · What the drone sees<span class="mode" id="dmode"><em data-m="away">Away</em><em data-m="focus">Focused</em></span></div>
     <div class="view"><canvas id="dcam"></canvas></div>
     <div class="cap" id="dcap"></div>
   </section>
 
-  <div class="radial" id="radial">
-    <div class="info glass" id="info"></div>
-    <div class="hub" id="hub"><svg class="ico"><use href="#i-person"/></svg><span class="badge">Needs a person</span></div>
-    <button class="act glass yes" data-d="confirmed" style="left:40px;top:196px"><svg class="ico"><use href="#i-check"/></svg>Confirm</button>
-    <button class="act glass" data-d="watching" style="left:390px;top:196px"><svg class="ico"><use href="#i-eye"/></svg>Keep watching</button>
-    <button class="act glass" data-d="priority" style="left:40px;top:308px"><svg class="ico"><use href="#i-flag"/></svg>Mark priority</button>
-    <button class="act glass" data-d="dismissed" style="left:390px;top:308px"><svg class="ico"><use href="#i-x"/></svg>Dismiss</button>
-  </div>
-
-  <div class="legend glass"><span><i style="background:var(--both)"></i>Seen by both</span><span><i style="background:var(--steel)"></i>Ground node</span><span><i style="background:var(--lilac)"></i>Drone only</span></div>
+  <section class="det glass" aria-label="What has been detected">
+    <div class="h">What has been detected<span id="dcount"></span></div>
+    <ul id="dlist"></ul>
+  </section>
   <div class="sim-frame"></div>
 </div></div>
-<script src="../assets/core.js?v=14"></script>
-<script src="../assets/render.js?v=14"></script>
+<script src="../assets/core.js?v=15"></script>
+<script src="../assets/render.js?v=15"></script>
 <script>window.OV_THEME = {
   mode: "wire", font: "Lexend", glow: false,
   bg: ["#f5f8fc", "#f5f8fc", "#f1f6fb", "#eef4fa"], grid: ["rgba(29,79,128,.05)", "rgba(29,79,128,.09)"], fade: "245,248,252",
@@ -212,6 +200,6 @@
   ring: "rgba(29,79,128,.7)", gnFill: "#1d4f80", droneLine: "106,79,196", droneStroke: "#5a40b0", droneFill: "#6a4fc4",
   restrictFill: "rgba(209,52,43,.08)", restrictLine: "#d1342b", focusRing: "#12355a", brackets: "#d1342b"
 };</script>
-<script src="../b-landscape/landscape.js?v=14"></script>
+<script src="../b-landscape/landscape.js?v=15"></script>
 </body>
 </html>

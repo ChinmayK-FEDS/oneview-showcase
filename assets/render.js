@@ -123,7 +123,7 @@
     } else if (view === "gimbal") {
       const tgt = opt.target || (st.payload.gimbal_follow ? f : { e: dp.e, n: dp.n + 5 });
       const dx = tgt.e - dp.e, dy = tgt.n - dp.n, dist = Math.hypot(dx, dy);
-      o = { e: dp.e, n: dp.n, z: dp.alt, yaw: Math.atan2(dx, dy) / D2R, pitch: Math.atan2(dp.alt, dist) / D2R, fov: opt.target || st.payload.gimbal_follow ? (Math.hypot(dx, dy) > 20 ? 22 : 30) : 60 };
+      o = { e: dp.e, n: dp.n, z: dp.alt, yaw: Math.atan2(dx, dy) / D2R, pitch: Math.atan2(dp.alt, dist) / D2R, fov: opt.fov ? opt.fov : opt.target || st.payload.gimbal_follow ? (Math.hypot(dx, dy) > 20 ? 22 : 30) : 60 };
     } else if (view.startsWith("gcam-")) {
       // the ground node's own cameras: 4 faces of the enclosure, 90° apart, 110° lenses
       const k = +view.slice(5) - 1;

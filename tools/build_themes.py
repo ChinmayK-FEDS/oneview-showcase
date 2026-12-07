@@ -22,8 +22,6 @@ COMMON_CSS = """
   .stage.bp .ov { font-size: 30px; font-weight: 600; }
   .stage.bp .tagline { position: absolute; right: 56px; top: 54px; font-size: 18px; z-index: 6; }
   .stage.bp .top .clock { margin-left: auto; margin-right: 0; }
-  .stage.bp .info .cols b, .stage.bp .win .cap { font-weight: 600; }
-  .stage.bp .hub .badge { color: #fff; }
 """
 
 THEMES = {
@@ -34,7 +32,6 @@ THEMES = {
   .stage.light { background: #f5f8fc; color: #12355a; --mute: #4a6788; --steel: #2a7396; --lilac: #6a4fc4; --both: #18874f; --attn: #b06a00; --high: #d1342b; }
   .light .scrim { background: radial-gradient(120% 100% at 0% 0%, rgba(245,248,252,.97) 45%, rgba(245,248,252,0) 100%); }
   .light .glass { background: #ffffff; backdrop-filter: none; border: 1px solid #c3d4e8; box-shadow: 0 1px 3px rgba(18,53,90,.10), 0 12px 32px rgba(18,53,90,.14); }
-  .stage.light .info { box-shadow: 0 1px 3px rgba(18,53,90,.12), 0 18px 44px rgba(18,53,90,.20); }
   .light .feds { background: #1d4f80; color: #fff; }
   .light .ov { color: #1d4f80; }
   .light .tagline { color: #1d4f80; }
@@ -45,12 +42,6 @@ THEMES = {
   .light .step .of { color: #3b5c80; }
   .light .step h1 { color: #12355a; }
   .light .step p { color: #1f3f63; }
-  .light .dots i { background: #d6e2f0; }
-  .light .dots .done i { background: var(--both); }
-  .light .dots span { color: #5a7798; }
-  .light .dots .done span { color: #1f3f63; }
-  .light .dots .now span { color: #12355a; }
-  .light .dots button:hover i { box-shadow: 0 0 0 2px #1d4f8055; }
   .light .win .lbl { color: #12355a; }
   .light .win .lbl span { color: #4a6788; }
   .light .win .cap { color: #12355a; }
@@ -58,16 +49,22 @@ THEMES = {
   .light .q small { background: rgba(255,255,255,.92); color: #12355a; }
   .light .q.hit { outline-color: #2a7396; }
   .light .q.hit small { background: #2a7396; color: #fff; }
-  .light .info .h { color: #12355a; }
-  .light .info .why { color: #2b4b70; }
-  .light .hub { background: radial-gradient(circle at 50% 38%, #ffffff, #e4edf8); border: 1px solid #b9cde4; }
-  .light .hub .ico { color: #1d4f80; }
-  .light .hub.both { box-shadow: 0 0 0 3px var(--both), 0 0 40px rgba(24,135,79,.3); }
-  .light .act { color: #12355a; }
-  .light .act.yes { color: var(--both); }
-  .light .act.off, .light .act.yes.off { color: #7d93ad; background: rgba(255,255,255,.85); }
-  .light .act:hover:not(.off) { background: #eef4fb; }
-  .light .legend { color: #12355a; }
+  .light .dots::before { background: #d6e2f0; }
+  .light .dots em { background: #fff; border-color: #9fb6d1; color: #4a6788; }
+  .light .dots .done em { background: var(--both); border-color: var(--both); }
+  .light .dots .now em { background: var(--attn); border-color: var(--attn); }
+  .light .dots .done em { color: #fff; }
+  .light .dots .now em { color: #3a2300; box-shadow: 0 0 0 6px rgba(176,106,0,.18), 0 0 22px rgba(176,106,0,.35); }
+  .light .dots span { color: #4a6788; }
+  .light .dots .done span { color: #1f3f63; }
+  .light .dots .now span { color: #12355a; }
+  .light .dots button:hover em { box-shadow: 0 0 0 4px #1d4f8030; }
+  .light .mode em { border-color: #c3d4e8; color: #4a6788; }
+  .light .mode em.on { background: var(--lilac); border-color: var(--lilac); color: #fff; }
+  .light .mode em.go { border-color: var(--lilac); color: var(--lilac); }
+  .light .det li { border-top-color: #dbe6f2; }
+  .light .det .h { color: #12355a; }
+  .light .det li.focus { background: rgba(209,52,43,.06); box-shadow: inset 0 0 0 1.5px rgba(209,52,43,.5); }
   .light #lead { stroke: #1d4f8080; }
 """,
         theme="""{
@@ -89,28 +86,28 @@ THEMES = {
   .stage.night { background: #08132e; color: #eef3ff; --mute: #a9bde6; --steel: #8cc6ee; --lilac: #c3b0ff; --both: #6fe0a0; --attn: #f2b34a; --high: #ff5a4f; }
   .night .scrim { background: radial-gradient(120% 100% at 0% 0%, rgba(8,19,46,.97) 45%, rgba(8,19,46,0) 100%); }
   .night .glass { background: rgba(12,28,68,.95); backdrop-filter: blur(12px); border: 1px solid rgba(120,170,255,.34); box-shadow: 0 2px 6px rgba(2,6,20,.55), 0 18px 46px rgba(2,6,20,.7); }
-  .stage.night .info { box-shadow: 0 2px 6px rgba(2,6,20,.6), 0 24px 56px rgba(2,6,20,.75); }
   .night .feds { background: #fff; color: #0b1a3e; }
   .night .ov, .night .tagline { color: #eef3ff; }
   .night .chip { color: #eef3ff; background: rgba(20,40,90,.6); border-color: rgba(110,160,255,.3); }
   .night .chip small { color: #a9bde6; }
   .night .step .of { color: #c2d2f2; }
   .night .step p { color: #dfe8fb; }
-  .night .dots i { background: rgba(110,160,255,.2); }
-  .night .dots .done i { background: var(--both); }
-  .night .dots span { color: #93a9d6; }
-  .night .dots .done span { color: #dfe8fb; }
   .night .win .lbl, .night .win .cap { color: #eef3ff; }
   .night .win .cap small { color: #c2d2f2; }
   .night .q small { background: rgba(8,19,46,.85); }
   .night .q.hit small { background: #2f6fb0; color: #fff; }
-  .night .info .why { color: #d4e0f8; }
-  .night .hub { background: radial-gradient(circle at 50% 38%, #1f3d80, #0b1a3e); border: 1px solid rgba(110,160,255,.4); }
-  .night .act { color: #eef3ff; }
-  .night .act.yes { color: var(--both); }
-  .night .act.off, .night .act.yes.off { color: #8ea3cf; background: rgba(11,26,62,.9); }
-  .night .act:hover:not(.off) { background: rgba(30,60,130,.9); }
-  .night .legend { color: #eef3ff; }
+  .night .dots::before { background: rgba(110,160,255,.22); }
+  .night .dots em { background: #0b1a3e; border-color: rgba(140,180,255,.5); color: #c2d2f2; }
+  .night .dots .done em { background: var(--both); border-color: var(--both); color: #06140d; }
+  .night .dots .now em { background: var(--attn); border-color: var(--attn); color: #1d1100; }
+  .night .dots span { color: #b3c4e8; }
+  .night .dots .done span { color: #dfe8fb; }
+  .night .dots .now span { color: #fff; }
+  .night .mode em { border-color: rgba(140,180,255,.35); color: #a9bde6; }
+  .night .mode em.on { background: var(--lilac); border-color: var(--lilac); color: #160c33; }
+  .night .mode em.go { border-color: var(--lilac); color: var(--lilac); }
+  .night .det li { border-top-color: rgba(120,170,255,.18); }
+  .night .det li.focus { background: rgba(255,90,79,.12); box-shadow: inset 0 0 0 1.5px rgba(255,90,79,.6); }
   .night #lead { stroke: rgba(150,190,255,.55); }
 """,
         theme="""{

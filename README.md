@@ -4,7 +4,7 @@ Design exploration for the OneView desktop screen at the FEDS stall. Four versio
 
 - `index.html`: gallery and review notes
 - `a-evidence/`: A, camera wall, merged evidence table, detail drawer, timeline
-- `b-landscape/`: B, terraced landscape, two camera windows (ground node's 4 cameras), radial review ring, sized for a 27" monitor
+- `b-landscape/`: B, terraced landscape, numbered 5-step bar, two camera windows (ground node's 4 cameras; drone shows Away / Focused), "What has been detected" list, sized for a 27" monitor
 - `c-blueprint-light/`, `d-blueprint-night/`: C and D, B in the two wall-flex styles, built by `tools/build_themes.py` from B's page
 - `assets/core.js`: the scripted simulation. Its state follows the shape of `GET /api/unified` on the drone station (port 8791), so a chosen screen can be pointed at the real `/ws` by swapping the data source.
 - `assets/render.js`: simulated camera pictures, 2D shared map, 3D terrain

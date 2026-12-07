@@ -158,15 +158,15 @@
     const dv = cam.p(dp.e, dp.n, dp.alt), dg = cam.p(dp.e, dp.n, 0);
     if (dv && dg) {
       ctx.strokeStyle = `rgba(${TH.droneLine},.45)`; ctx.setLineDash([2, 5]); ctx.lineWidth = 1.5; ctx.beginPath(); ctx.moveTo(dv.x, dv.y); ctx.lineTo(dg.x, dg.y); ctx.stroke(); ctx.setLineDash([]);
-      if (st.payload.gimbal_follow) {
-        const f = st.focus, fv = cam.p(f.e, f.n, 1);
+      if (st.payload.gimbal_follow || st.awayTarget) {
+        const f = st.payload.gimbal_follow ? st.focus : st.awayTarget, fv = cam.p(f.e, f.n, 1);
         if (fv) { ctx.strokeStyle = `rgba(${TH.droneLine},.95)`; ctx.lineWidth = 2.2; ctx.setLineDash([9, 7]); ctx.lineDashOffset = -st.t * 20; ctx.beginPath(); ctx.moveTo(dv.x, dv.y); ctx.lineTo(fv.x, fv.y); ctx.stroke(); ctx.setLineDash([]); ctx.lineDashOffset = 0; }
       }
       ctx.save(); ctx.translate(dv.x, dv.y); ctx.strokeStyle = TH.droneStroke; ctx.fillStyle = TH.droneFill; ctx.lineWidth = 2.4;
       [[-1, -1], [1, -1], [1, 1], [-1, 1]].forEach(([sx, sy]) => { ctx.beginPath(); ctx.moveTo(0, 0); ctx.lineTo(sx * 18, sy * 9); ctx.stroke(); ctx.beginPath(); ctx.ellipse(sx * 18, sy * 9, 10, 3.2, 0, 0, 7); ctx.stroke(); });
       ctx.beginPath(); ctx.arc(0, 0, 6, 0, 7); ctx.fill(); ctx.restore();
       label(ctx, "Drone node", dv.x + 34, dv.y + 2, "600 21px Archivo", TH.droneLabel);
-      label(ctx, `${dp.alt} m up`, dv.x + 34, dv.y + 26, "500 18px Archivo", TH.droneSub);
+      label(ctx, `${dp.alt} m up · ${st.droneMode}`, dv.x + 34, dv.y + 26, "500 18px Archivo", TH.droneSub);
     }
     let focusPt = null;
     for (const th of st.things) {
@@ -192,75 +192,99 @@
     return focusPt;
   }
 
+  /* ---------- story text for this screen: plain words ---------- */
+  const STEP_TEXT = [
+    { title: "Ground node spots someone", line: "Its LiDAR picks up movement 3 m away. Camera 1 sees a person, 83% sure. They are inside the restricted area." },
+    { title: "Drone is called over", line: "The drone was away, watching the far side. The ground node asks it to come and look. Nobody pressed a button." },
+    { title: "Drone takes a closer look", line: "It zooms in on the person and checks again every half second. It keeps the best pictures." },
+    { title: "Both nodes agree", line: "The ground node checks the same spot. Both see the same person, 0.4 m apart." },
+    { title: "One shared picture", line: "Everything both nodes saw is now one record, 99% sure, ready for whoever is on watch." },
+  ];
+  const SHORT = ["Spot", "Call drone", "Zoom in", "Cross-check", "Report"];
+
+  /* ---------- the drone's two states: away (own patrol) and focused (when asked) ---------- */
+  const AWAY = { e: -30, n: -4 }, HERE = { e: OV.SITE.drone.e, n: OV.SITE.drone.n };
+  function placeDrone(st) {
+    const k = st.step === 0 ? 0 : st.step === 1 ? OV.util.ease(clamp(st.p * 1.25, 0, 1)) : 1;
+    const dp = st.drone_pose;
+    dp.e = OV.util.lerp(AWAY.e, HERE.e, k) + (dp.e - HERE.e); dp.n = OV.util.lerp(AWAY.n, HERE.n, k) + (dp.n - HERE.n);
+    st.droneMode = st.step === 0 ? "away" : st.step === 1 ? (k < 1 ? "on its way" : "focused") : "focused";
+    st.awayTarget = st.step === 0 ? st.things.find((x) => x.id === "M26") : null;
+  }
+
   /* ---------- windows ---------- */
   const dcam = OV.hiDPI($("#dcam"));
   const quads = [...document.querySelectorAll("#quad .q")].map((el) => ({ el, c: OV.hiDPI(el.querySelector("canvas")) }));
-  const SHORT = ["Detect", "Cue drone", "Observe", "Cross-check", "Decide"];
-  $("#dots").innerHTML = SHORT.map((t, i) => `<button data-i="${i}" title="Go to step ${i + 1}"><i><b></b></i><span>${t}</span></button>`).join("");
+  $("#dots").innerHTML = SHORT.map((t, i) => `<button data-i="${i}" title="Go to step ${i + 1}"><i><b></b></i><em>${i + 1}</em><span>${t}</span></button>`).join("");
   const dots = [...$("#dots").children];
-  const acts = [...document.querySelectorAll(".act")];
-  let frame = 0, priority = false, infoKey = "";
+  const modes = [...document.querySelectorAll("#dmode em")];
+  let frame = 0, listKey = "";
+
+  const CV = { both: "--both", ground: "--steel", drone: "--lilac" };
+  const WHO = { both: "Ground + drone", ground: "Ground node", drone: "Drone only" };
+  function row(th, st) {
+    const isF = th === st.focus;
+    let name = th.guess ? "Possible soldier?" : th.what, why = th.why, conf = th.combined_conf, who = WHO[th.status];
+    if (isF && !th.ground.verified) { name = "Something moving"; conf = null; who = "Ground node, checking"; }
+    if (th.id === "M27") why = "Walking beyond the road";
+    if (th.id === "M26") why = "Outside the ground node's range";
+    if (th.id === "M31") why = "Holding a long object, a guess";
+    return `<li class="${isF ? "focus" : ""}"><i style="background:var(${CV[th.status]})"></i>
+      <div><b>${name}</b><small class="${isF ? "why" : ""}">${why}</small></div>
+      <div class="n"><b style="color:var(${CV[th.status]})">${conf == null ? "…" : OV.pct(conf)}</b><small>${who}</small></div></li>`;
+  }
 
   const sim = OV.mount({
     fps: 30,
     onFrame(st) {
       frame++;
+      placeDrone(st);
       if (frame % 8 === 1) renderLand(st);
       hero.drawImage(off, 0, 0);
       const s3 = OV.STEPS.slice(0, 3).reduce((a, s) => a + s.dur, 0) + 3.5, el = st.lt - s3;
       const pulse = el > 0 && el < 6 ? (el % 2) / 2 : null;
       const fp = overlay(st, pulse);
-      const f = st.focus, t = f.task, d = f.drone, cg = t && t.checks.ground;
+      const f = st.focus, d = f.drone, cg = f.task && f.task.checks.ground;
 
       // ① step
-      const S = OV.STEPS[st.step];
+      const S = STEP_TEXT[st.step];
       $("#sn").textContent = st.step + 1; $("#st").textContent = S.title; $("#sl").textContent = S.line;
       dots.forEach((el2, i) => { el2.className = i < st.step ? "done" : i === st.step ? "now" : ""; el2.querySelector("b").style.width = i === st.step ? (st.p * 100).toFixed(1) + "%" : "0"; });
 
       // ② windows (12 fps)
       if (frame % 2 === 0) {
-        const dv = st.step === 0 ? "cam-a" : st.step === 1 ? "cam-b" : "gimbal";
-        OV.drawCam(dcam.ctx, dcam.w, dcam.h, dv, st);
+        OV.drawCam(dcam.ctx, dcam.w, dcam.h, "gimbal", st, st.awayTarget ? { target: st.awayTarget, fov: 58 } : {});
         let seenBy = 0;
         quads.forEach((q, i) => {
           const hits = OV.drawCam(q.c.ctx, q.c.w, q.c.h, "gcam-" + (i + 1), st, { watermark: false });
           const hit = hits.length > 0; if (hit && !seenBy) seenBy = i + 1;
           q.el.classList.toggle("hit", hit);
         });
-        $("#dview").textContent = { "cam-a": "Camera A, down", "cam-b": "Turret camera B", gimbal: "Gimbal, zoomed" }[dv];
-        $("#dcap").innerHTML = st.step === 0 ? `Watching the whole site<small>Not asked to look yet</small>`
-          : st.step === 1 ? `Turning to look<small>Turret at ${Math.round(st.payload.turret_deg)}°, task D3 opened by itself</small>`
-          : `Person, ${OV.pct(d.conf)} sure<small>${d.det_looks} of ${d.looks} looks say person, ${d.pictures} pictures kept</small>`;
-        $("#gcap").innerHTML = cg ? `Confirmed<small>Camera ${seenBy || 1} + LiDAR, same spot</small>`
+        const focused = st.droneMode === "focused";
+        modes[0].className = st.droneMode === "away" ? "on" : "";
+        modes[1].className = focused ? "on" : st.droneMode === "on its way" ? "go" : "";
+        $("#dcap").innerHTML = st.step === 0 ? `Away, watching the far side<small>Its own patrol. Not asked to look yet</small>`
+          : !focused ? `Coming to look<small>Asked by the ground node, flying over</small>`
+          : st.step === 1 ? `Focused on the person<small>Zooming in now</small>`
+          : `Person, ${OV.pct(d.conf)} sure<small>${d.det_looks} of ${d.looks} looks say person</small>`;
+        $("#gcap").innerHTML = cg ? `Same person, confirmed<small>Camera ${seenBy || 1} and LiDAR, 0.4 m from the drone's fix</small>`
           : f.ground.verified ? `Person, 83% sure<small>Camera ${seenBy || 1} and LiDAR agree</small>`
-          : `Something, ${f.ground.lidar_range.toFixed(1)} m away<small>LiDAR only so far</small>`;
+          : `Something moving, ${f.ground.lidar_range.toFixed(1)} m away<small>LiDAR only, camera checking</small>`;
       }
 
-      // ③ radial ring
-      $("#hub").classList.toggle("both", f.status === "both");
-      if (fp) $("#lead").setAttribute("d", `M${fp.x + 14},${fp.y} C ${fp.x + 200},${fp.y - 10} ${1290 + 240},${626 + 304} ${1290 + 240},${626 + 301}`);
-      const decided = t && t.decision;
-      acts.forEach((b) => {
-        const k = b.dataset.d, live = k === "priority" ? true : st.step === 4 && !decided;
-        b.classList.toggle("off", !live);
-        b.setAttribute("aria-pressed", k === "priority" ? String(priority) : String(decided === k));
-      });
-      const ik = [f.status, st.step, d && d.looks, decided, !!cg].join();
-      if (ik !== infoKey) {
-        infoKey = ik;
-        $("#info").innerHTML = `<div class="h">Person M2<span style="color:var(--${f.status})">${decided ? `Operator: ${decided}` : OV.statusWord[f.status]}</span></div>
-          <div class="why">Inside the restricted area</div>
-          <div class="cols"><div>Ground node<b class="${cg || f.ground.verified ? "" : "wait"}" style="color:var(--steel)">${cg ? "✓" : f.ground.verified ? "83%" : "Waiting"}</b></div>
-          <div>Drone node<b class="${d ? "" : "wait"}" style="color:var(--lilac)">${d ? OV.pct(d.conf) : "Waiting"}</b></div>
-          <div>Together<b style="color:var(--${f.status})">${OV.pct(f.combined_conf)}</b></div></div>`;
+      // ③ what has been detected
+      const lk = [f.status, f.ground.verified, st.step].join();
+      if (lk !== listKey) {
+        listKey = lk;
+        const things = [f, ...st.things.filter((x) => x !== f)];
+        $("#dlist").innerHTML = things.map((x) => row(x, st)).join("");
+        $("#dcount").textContent = `${things.length} so far`;
       }
+      const li = $("#dlist li.focus");
+      if (fp && li) { const y = 600 + li.offsetTop + li.offsetHeight / 2; $("#lead").setAttribute("d", `M${fp.x + 14},${fp.y} C ${fp.x + 220},${fp.y} 1150,${y} 1278,${y}`); }
       if (frame % 15 === 0) $("#clock").textContent = OV.clock();
     },
   });
-  $("#dots").addEventListener("click", (e) => { const b = e.target.closest("button"); if (b) { sim.jump(+b.dataset.i); infoKey = ""; } });
-  $("#radial").addEventListener("click", (e) => {
-    const b = e.target.closest(".act"); if (!b || b.classList.contains("off")) return;
-    if (b.dataset.d === "priority") { priority = !priority; return; }
-    sim.decide("D3", b.dataset.d); infoKey = "";
-  });
+  $("#dots").addEventListener("click", (e) => { const b = e.target.closest("button"); if (b) sim.jump(+b.dataset.i); });
+
 })();
