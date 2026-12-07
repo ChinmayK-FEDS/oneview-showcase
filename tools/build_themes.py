@@ -29,7 +29,7 @@ THEMES = {
         title="OneView · C · Blueprint light",
         cls="bp light",
         css="""
-  .stage.light { background: #f5f8fc; color: #12355a; --mute: #4a6788; --steel: #2a7396; --lilac: #6a4fc4; --both: #18874f; --attn: #b06a00; --high: #d1342b; }
+  .stage.light { --track: #d6e2f0; --nowGlow: rgba(176,106,0,.25); background: #f5f8fc; color: #12355a; --mute: #4a6788; --steel: #2a7396; --lilac: #6a4fc4; --both: #18874f; --attn: #b06a00; --high: #d1342b; }
   .light .scrim { background: radial-gradient(120% 100% at 0% 0%, rgba(245,248,252,.97) 45%, rgba(245,248,252,0) 100%); }
   .light .glass { background: #ffffff; backdrop-filter: none; border: 1px solid #c3d4e8; box-shadow: 0 1px 3px rgba(18,53,90,.10), 0 12px 32px rgba(18,53,90,.14); }
   .light .feds { background: #1d4f80; color: #fff; }
@@ -49,16 +49,6 @@ THEMES = {
   .light .q small { background: rgba(255,255,255,.92); color: #12355a; }
   .light .q.hit { outline-color: #2a7396; }
   .light .q.hit small { background: #2a7396; color: #fff; }
-  .light .dots::before { background: #d6e2f0; }
-  .light .dots em { background: #fff; border-color: #9fb6d1; color: #4a6788; }
-  .light .dots .done em { background: var(--both); border-color: var(--both); }
-  .light .dots .now em { background: var(--attn); border-color: var(--attn); }
-  .light .dots .done em { color: #fff; }
-  .light .dots .now em { color: #3a2300; box-shadow: 0 0 0 6px rgba(176,106,0,.18), 0 0 22px rgba(176,106,0,.35); }
-  .light .dots span { color: #4a6788; }
-  .light .dots .done span { color: #1f3f63; }
-  .light .dots .now span { color: #12355a; }
-  .light .dots button:hover em { box-shadow: 0 0 0 4px #1d4f8030; }
   .light .mode em { border-color: #c3d4e8; color: #4a6788; }
   .light .mode em.on { background: var(--lilac); border-color: var(--lilac); color: #fff; }
   .light .mode em.go { border-color: var(--lilac); color: var(--lilac); }
@@ -83,7 +73,7 @@ THEMES = {
         title="OneView · D · Blueprint night",
         cls="bp night",
         css="""
-  .stage.night { background: #08132e; color: #eef3ff; --mute: #a9bde6; --steel: #8cc6ee; --lilac: #c3b0ff; --both: #6fe0a0; --attn: #f2b34a; --high: #ff5a4f; }
+  .stage.night { --track: rgba(110,160,255,.22); background: #08132e; color: #eef3ff; --mute: #a9bde6; --steel: #8cc6ee; --lilac: #c3b0ff; --both: #6fe0a0; --attn: #f2b34a; --high: #ff5a4f; }
   .night .scrim { background: radial-gradient(120% 100% at 0% 0%, rgba(8,19,46,.97) 45%, rgba(8,19,46,0) 100%); }
   .night .glass { background: rgba(12,28,68,.95); backdrop-filter: blur(12px); border: 1px solid rgba(120,170,255,.34); box-shadow: 0 2px 6px rgba(2,6,20,.55), 0 18px 46px rgba(2,6,20,.7); }
   .night .feds { background: #fff; color: #0b1a3e; }
@@ -96,13 +86,6 @@ THEMES = {
   .night .win .cap small { color: #c2d2f2; }
   .night .q small { background: rgba(8,19,46,.85); }
   .night .q.hit small { background: #2f6fb0; color: #fff; }
-  .night .dots::before { background: rgba(110,160,255,.22); }
-  .night .dots em { background: #0b1a3e; border-color: rgba(140,180,255,.5); color: #c2d2f2; }
-  .night .dots .done em { background: var(--both); border-color: var(--both); color: #06140d; }
-  .night .dots .now em { background: var(--attn); border-color: var(--attn); color: #1d1100; }
-  .night .dots span { color: #b3c4e8; }
-  .night .dots .done span { color: #dfe8fb; }
-  .night .dots .now span { color: #fff; }
   .night .mode em { border-color: rgba(140,180,255,.35); color: #a9bde6; }
   .night .mode em.on { background: var(--lilac); border-color: var(--lilac); color: #160c33; }
   .night .mode em.go { border-color: var(--lilac); color: var(--lilac); }
@@ -129,7 +112,7 @@ THEMES = {
         logo='<div class="logo"><span class="feds">FEDS</span><span class="ov">ONEVIEW</span></div><div class="tagline">See. Understand. <em>Protect.</em></div>',
         css="""
   /* E: the print set. Black, dark mountain grain, white type, one red. */
-  .stage.print { --red: #ff3131; background: #050505; color: #f4f4f4; --mute: #a8a8a8; --steel: #9cc4dc; --lilac: #c9bcff; --both: #ffffff; --high: #ff3131; font-family: "Montserrat", "Segoe UI", sans-serif; letter-spacing: .015em; }
+  .stage.print { --red: #ff3131; --track: #2a2a2a; --done: #ffffff; --now: #ff3131; --nowGlow: rgba(255,49,49,.45); background: #050505; color: #f4f4f4; --mute: #a8a8a8; --steel: #9cc4dc; --lilac: #c9bcff; --both: #ffffff; --high: #ff3131; font-family: "Montserrat", "Segoe UI", sans-serif; letter-spacing: .015em; }
   .print .scrim { background: radial-gradient(120% 100% at 0% 0%, rgba(5,5,5,.97) 45%, rgba(5,5,5,0) 100%); }
   .print .glass { background: rgba(20,20,20,.94); backdrop-filter: blur(10px); border: 1px solid #2c2c2c; border-radius: 4px; box-shadow: 0 2px 6px rgba(0,0,0,.6), 0 20px 50px rgba(0,0,0,.75); }
   .stage.print .info { box-shadow: none; }
@@ -156,16 +139,6 @@ THEMES = {
   .print .step h1 .hl { color: var(--red); font-style: italic; }
   .print .step h1::after { content: ""; display: block; width: 150px; height: 5px; background: var(--red); margin-top: 20px; }
   .print .step p { color: #e6e6e6; font-weight: 500; font-size: 25px; }
-  .print .dots { border-radius: 4px; }
-  .print .dots::before { background: #333; }
-  .print .dots em { background: #0c0c0c; border-color: #555; color: #bdbdbd; font-family: "Montserrat"; font-style: normal; }
-  .print .dots .done em { background: #fff; border-color: #fff; color: #000; }
-  .print .dots .done > i b { background: #fff; }
-  .print .dots .now em { background: var(--red); border-color: var(--red); color: #fff; box-shadow: 0 0 0 6px rgba(255,49,49,.2), 0 0 26px rgba(255,49,49,.5); }
-  .print .dots button > i b { background: var(--red); }
-  .print .dots span { color: #9a9a9a; }
-  .print .dots .done span { color: #e6e6e6; }
-  .print .dots .now span { color: #fff; }
   .print .win .lbl, .print .det .h { font-style: italic; font-weight: 700; text-transform: uppercase; letter-spacing: .1em; font-size: 17px; color: #fff; }
   .print .det .h { font-size: 20px; }
   .print .lbl .t::before, .print .det .h .t::before { content: "[ "; color: var(--red); }
@@ -178,7 +151,6 @@ THEMES = {
   .print .mode em.on { background: #fff; border-color: #fff; color: #000; }
   .print .mode em.go { border-color: #fff; color: #fff; }
   .print .q { border-radius: 2px; }
-  .print .q canvas, .print .win .view canvas { filter: saturate(.22) contrast(1.08); } /* near black-and-white, like the print photography */
   .print .win .lbl > i { display: none; }
   .print .win.g .lbl > span { display: none; }
   .print .win .lbl { letter-spacing: .08em; font-size: 16px; }

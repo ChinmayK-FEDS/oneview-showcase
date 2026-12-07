@@ -26,32 +26,28 @@
   .top .clock { margin-left: auto; font-size: 26px; font-weight: 600; font-stretch: 85%; }
 
   /* ① the step */
-  .step { position: absolute; left: 56px; top: 134px; width: 600px; height: 470px; z-index: 5; padding-top: 148px; }
+  .step { position: absolute; left: 56px; top: 206px; width: 600px; height: 420px; z-index: 5; }
   .step .of { display: none; }
   .step .of { font-size: 23px; color: #c9d7d6; }
   .step .of b { color: var(--attn); font-weight: 700; }
   .step h1 { margin: 0 0 16px; font-size: 62px; line-height: 1.02; font-weight: 700; font-stretch: 84%; letter-spacing: -.01em; }
   .step p { margin: 0; font-size: 26px; line-height: 1.4; color: #e1ebea; max-width: 30ch; }
-  /* the 5 steps: numbered stepper on its own panel, fixed spot so it never moves with the text above */
-  .dots { position: absolute; left: -16px; top: 0; width: 600px; display: flex; padding: 18px 10px 16px; }
-  .dots::before { content: ""; position: absolute; left: 70px; right: 70px; top: 41px; height: 4px; border-radius: 2px; background: #ffffff24; }
-  .dots button { flex: 1; position: relative; background: none; border: 0; padding: 0; display: flex; flex-direction: column; align-items: center; cursor: pointer; border-radius: 10px; }
-  .dots button > i { position: absolute; left: 50%; right: -50%; top: 21px; height: 4px; border-radius: 2px; overflow: hidden; }
-  .dots button:last-child > i { display: none; }
-  .dots button > i b { position: absolute; inset: 0; width: 0; background: var(--attn); }
-  .dots .done > i b { width: 100% !important; background: var(--both); }
-  .dots em { position: relative; z-index: 1; width: 46px; height: 46px; border-radius: 50%; display: grid; place-items: center; font-style: normal; font-size: 22px; font-weight: 700;
-    border: 2.5px solid #ffffff55; background: #0b1418; color: #c9d7d6; transition: transform .25s, box-shadow .25s; }
-  .dots .done em { background: var(--both); border-color: var(--both); color: #06140d; }
-  .dots .now em { background: var(--attn); border-color: var(--attn); color: #1d1100; transform: scale(1.14); box-shadow: 0 0 0 6px rgba(241,171,61,.22), 0 0 26px rgba(241,171,61,.55); }
-  .dots span { display: block; margin-top: 12px; font-size: 19px; line-height: 1.2; color: #b4c6c7; white-space: nowrap; font-weight: 500; }
-  .dots .done span { color: #e1ebea; }
-  .dots .now span { color: #fff; font-weight: 700; }
-  .dots button:hover em { box-shadow: 0 0 0 4px #ffffff30; }
-  .dots .now:hover em { box-shadow: 0 0 0 6px rgba(241,171,61,.3), 0 0 26px rgba(241,171,61,.55); }
+  /* the 5 steps: one linear progress bar across the full width, right under the header */
+  .dots { position: absolute; left: 56px; right: 56px; top: 118px; display: flex; gap: 14px; z-index: 6; }
+  .dots button { flex: 1; background: none; border: 0; padding: 6px 0 8px; text-align: left; cursor: pointer; }
+  .dots span { display: flex; align-items: baseline; gap: 10px; font-size: 22px; line-height: 1.2; color: var(--mute); white-space: nowrap; font-weight: 500; margin-bottom: 10px; }
+  .dots span em { font-style: normal; font-weight: 700; font-size: 18px; opacity: .8; }
+  .dots .done span { color: inherit; }
+  .dots .now span { color: inherit; font-weight: 750; }
+  .dots .now span em { color: var(--now, var(--attn)); opacity: 1; }
+  .dots i { display: block; height: 10px; border-radius: 5px; background: var(--track, #ffffff1f); overflow: hidden; position: relative; transition: box-shadow .2s; }
+  .dots i b { position: absolute; inset: 0; width: 0; background: var(--now, var(--attn)); }
+  .dots .done i b { width: 100% !important; background: var(--done, var(--both)); }
+  .dots .now i { box-shadow: 0 0 18px var(--nowGlow, rgba(241,171,61,.35)); }
+  .dots button:hover i { box-shadow: 0 0 0 2px #ffffff40; }
 
   /* ② the windows */
-  .win { position: absolute; top: 134px; z-index: 5; padding: 12px; }
+  .win { position: absolute; top: 206px; z-index: 5; padding: 12px; }
   /* ground first, then drone: the order the system works in */
   .win.g { left: 680px; width: 640px; }
   .win.d { left: 1340px; width: 524px; }
@@ -64,8 +60,8 @@
   .mode em { font-style: normal; font-size: 17px; font-weight: 600; padding: 4px 12px; border-radius: 999px; border: 1.5px solid #ffffff30; color: var(--mute); }
   .mode em.on { background: var(--lilac); border-color: var(--lilac); color: #160c33; }
   .mode em.go { border-color: var(--lilac); color: var(--lilac); border-style: dashed; }
-  .win .view { height: 268px; border-radius: 10px; overflow: hidden; position: relative; background: #000; }
-  .quad { height: 268px; display: grid; grid-template-columns: 1fr 1fr; grid-template-rows: 1fr 1fr; gap: 6px; }
+  .win .view { height: 248px; border-radius: 10px; overflow: hidden; position: relative; background: #000; }
+  .quad { height: 248px; display: grid; grid-template-columns: 1fr 1fr; grid-template-rows: 1fr 1fr; gap: 6px; }
   .q { position: relative; border-radius: 8px; overflow: hidden; background: #000; outline: 2px solid transparent; outline-offset: -2px; }
   .q.hit { outline-color: var(--steel); }
   .q canvas { width: 100%; height: 100%; display: block; }
@@ -76,18 +72,18 @@
   .win .cap small { display: block; font-size: 20px; font-weight: 400; color: #c9d7d6; margin-top: 4px; font-stretch: 100%; }
 
   /* ③ what has been detected */
-  .det { position: absolute; left: 1290px; top: 600px; width: 574px; z-index: 6; padding: 18px 20px 10px; }
+  .det { position: absolute; left: 1290px; top: 646px; width: 574px; z-index: 6; padding: 18px 20px 10px; }
   .det .h { display: flex; align-items: baseline; font-size: 26px; font-weight: 680; padding: 0 4px 10px; }
   .det .h span { margin-left: auto; font-size: 18px; font-weight: 500; color: var(--mute); }
   .det ul { list-style: none; margin: 0; padding: 0; }
-  .det li { display: grid; grid-template-columns: 14px 1fr auto; align-items: center; gap: 0 14px; padding: 12px 6px; border-top: 1px solid #ffffff1a; position: relative; }
+  .det li { display: grid; grid-template-columns: 14px 1fr auto; align-items: center; gap: 0 14px; padding: 9px 6px; border-top: 1px solid #ffffff1a; position: relative; }
   .det li > i { width: 14px; height: 14px; border-radius: 50%; }
   .det li b { display: block; font-size: 23px; font-weight: 650; line-height: 1.15; }
   .det li small { display: block; font-size: 17px; color: var(--mute); margin-top: 3px; }
   .det li .n { text-align: right; }
   .det li .n b { font-size: 32px; font-weight: 720; font-stretch: 80%; line-height: 1; }
   .det li .n small { margin-top: 2px; }
-  .det li.focus { margin: 0 -10px; padding: 12px 16px; border-radius: 12px; border-top-color: transparent; background: rgba(255,90,79,.10); box-shadow: inset 0 0 0 1.5px rgba(255,90,79,.55); }
+  .det li.focus { margin: 0 -10px; padding: 9px 16px; border-radius: 12px; border-top-color: transparent; background: rgba(255,90,79,.10); box-shadow: inset 0 0 0 1.5px rgba(255,90,79,.55); }
   .det li.focus + li { border-top-color: transparent; }
   .det li.focus small.why { color: var(--high); font-weight: 600; }
 
@@ -100,7 +96,7 @@
   .stage.bp .tagline { position: absolute; right: 56px; top: 54px; font-size: 18px; z-index: 6; }
   .stage.bp .top .clock { margin-left: auto; margin-right: 0; }
 
-  .stage.night { background: #08132e; color: #eef3ff; --mute: #a9bde6; --steel: #8cc6ee; --lilac: #c3b0ff; --both: #6fe0a0; --attn: #f2b34a; --high: #ff5a4f; }
+  .stage.night { --track: rgba(110,160,255,.22); background: #08132e; color: #eef3ff; --mute: #a9bde6; --steel: #8cc6ee; --lilac: #c3b0ff; --both: #6fe0a0; --attn: #f2b34a; --high: #ff5a4f; }
   .night .scrim { background: radial-gradient(120% 100% at 0% 0%, rgba(8,19,46,.97) 45%, rgba(8,19,46,0) 100%); }
   .night .glass { background: rgba(12,28,68,.95); backdrop-filter: blur(12px); border: 1px solid rgba(120,170,255,.34); box-shadow: 0 2px 6px rgba(2,6,20,.55), 0 18px 46px rgba(2,6,20,.7); }
   .night .feds { background: #fff; color: #0b1a3e; }
@@ -113,13 +109,6 @@
   .night .win .cap small { color: #c2d2f2; }
   .night .q small { background: rgba(8,19,46,.85); }
   .night .q.hit small { background: #2f6fb0; color: #fff; }
-  .night .dots::before { background: rgba(110,160,255,.22); }
-  .night .dots em { background: #0b1a3e; border-color: rgba(140,180,255,.5); color: #c2d2f2; }
-  .night .dots .done em { background: var(--both); border-color: var(--both); color: #06140d; }
-  .night .dots .now em { background: var(--attn); border-color: var(--attn); color: #1d1100; }
-  .night .dots span { color: #b3c4e8; }
-  .night .dots .done span { color: #dfe8fb; }
-  .night .dots .now span { color: #fff; }
   .night .mode em { border-color: rgba(140,180,255,.35); color: #a9bde6; }
   .night .mode em.on { background: var(--lilac); border-color: var(--lilac); color: #160c33; }
   .night .mode em.go { border-color: var(--lilac); color: var(--lilac); }
@@ -148,11 +137,11 @@
     <div class="clock" id="clock"></div>
   </header>
 
+  <nav class="dots" id="dots" aria-label="Story steps"></nav>
   <section class="step">
     <div class="of">Step <b id="sn">1</b> of 5</div>
     <h1 id="st"></h1>
     <p id="sl"></p>
-    <nav class="dots glass" id="dots" aria-label="Story steps"></nav>
   </section>
 
   <section class="win g glass">

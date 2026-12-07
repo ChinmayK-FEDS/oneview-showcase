@@ -26,32 +26,28 @@
   .top .clock { margin-left: auto; font-size: 26px; font-weight: 600; font-stretch: 85%; }
 
   /* ① the step */
-  .step { position: absolute; left: 56px; top: 134px; width: 600px; height: 470px; z-index: 5; padding-top: 148px; }
+  .step { position: absolute; left: 56px; top: 206px; width: 600px; height: 420px; z-index: 5; }
   .step .of { display: none; }
   .step .of { font-size: 23px; color: #c9d7d6; }
   .step .of b { color: var(--attn); font-weight: 700; }
   .step h1 { margin: 0 0 16px; font-size: 62px; line-height: 1.02; font-weight: 700; font-stretch: 84%; letter-spacing: -.01em; }
   .step p { margin: 0; font-size: 26px; line-height: 1.4; color: #e1ebea; max-width: 30ch; }
-  /* the 5 steps: numbered stepper on its own panel, fixed spot so it never moves with the text above */
-  .dots { position: absolute; left: -16px; top: 0; width: 600px; display: flex; padding: 18px 10px 16px; }
-  .dots::before { content: ""; position: absolute; left: 70px; right: 70px; top: 41px; height: 4px; border-radius: 2px; background: #ffffff24; }
-  .dots button { flex: 1; position: relative; background: none; border: 0; padding: 0; display: flex; flex-direction: column; align-items: center; cursor: pointer; border-radius: 10px; }
-  .dots button > i { position: absolute; left: 50%; right: -50%; top: 21px; height: 4px; border-radius: 2px; overflow: hidden; }
-  .dots button:last-child > i { display: none; }
-  .dots button > i b { position: absolute; inset: 0; width: 0; background: var(--attn); }
-  .dots .done > i b { width: 100% !important; background: var(--both); }
-  .dots em { position: relative; z-index: 1; width: 46px; height: 46px; border-radius: 50%; display: grid; place-items: center; font-style: normal; font-size: 22px; font-weight: 700;
-    border: 2.5px solid #ffffff55; background: #0b1418; color: #c9d7d6; transition: transform .25s, box-shadow .25s; }
-  .dots .done em { background: var(--both); border-color: var(--both); color: #06140d; }
-  .dots .now em { background: var(--attn); border-color: var(--attn); color: #1d1100; transform: scale(1.14); box-shadow: 0 0 0 6px rgba(241,171,61,.22), 0 0 26px rgba(241,171,61,.55); }
-  .dots span { display: block; margin-top: 12px; font-size: 19px; line-height: 1.2; color: #b4c6c7; white-space: nowrap; font-weight: 500; }
-  .dots .done span { color: #e1ebea; }
-  .dots .now span { color: #fff; font-weight: 700; }
-  .dots button:hover em { box-shadow: 0 0 0 4px #ffffff30; }
-  .dots .now:hover em { box-shadow: 0 0 0 6px rgba(241,171,61,.3), 0 0 26px rgba(241,171,61,.55); }
+  /* the 5 steps: one linear progress bar across the full width, right under the header */
+  .dots { position: absolute; left: 56px; right: 56px; top: 118px; display: flex; gap: 14px; z-index: 6; }
+  .dots button { flex: 1; background: none; border: 0; padding: 6px 0 8px; text-align: left; cursor: pointer; }
+  .dots span { display: flex; align-items: baseline; gap: 10px; font-size: 22px; line-height: 1.2; color: var(--mute); white-space: nowrap; font-weight: 500; margin-bottom: 10px; }
+  .dots span em { font-style: normal; font-weight: 700; font-size: 18px; opacity: .8; }
+  .dots .done span { color: inherit; }
+  .dots .now span { color: inherit; font-weight: 750; }
+  .dots .now span em { color: var(--now, var(--attn)); opacity: 1; }
+  .dots i { display: block; height: 10px; border-radius: 5px; background: var(--track, #ffffff1f); overflow: hidden; position: relative; transition: box-shadow .2s; }
+  .dots i b { position: absolute; inset: 0; width: 0; background: var(--now, var(--attn)); }
+  .dots .done i b { width: 100% !important; background: var(--done, var(--both)); }
+  .dots .now i { box-shadow: 0 0 18px var(--nowGlow, rgba(241,171,61,.35)); }
+  .dots button:hover i { box-shadow: 0 0 0 2px #ffffff40; }
 
   /* ② the windows */
-  .win { position: absolute; top: 134px; z-index: 5; padding: 12px; }
+  .win { position: absolute; top: 206px; z-index: 5; padding: 12px; }
   /* ground first, then drone: the order the system works in */
   .win.g { left: 680px; width: 640px; }
   .win.d { left: 1340px; width: 524px; }
@@ -64,8 +60,8 @@
   .mode em { font-style: normal; font-size: 17px; font-weight: 600; padding: 4px 12px; border-radius: 999px; border: 1.5px solid #ffffff30; color: var(--mute); }
   .mode em.on { background: var(--lilac); border-color: var(--lilac); color: #160c33; }
   .mode em.go { border-color: var(--lilac); color: var(--lilac); border-style: dashed; }
-  .win .view { height: 268px; border-radius: 10px; overflow: hidden; position: relative; background: #000; }
-  .quad { height: 268px; display: grid; grid-template-columns: 1fr 1fr; grid-template-rows: 1fr 1fr; gap: 6px; }
+  .win .view { height: 248px; border-radius: 10px; overflow: hidden; position: relative; background: #000; }
+  .quad { height: 248px; display: grid; grid-template-columns: 1fr 1fr; grid-template-rows: 1fr 1fr; gap: 6px; }
   .q { position: relative; border-radius: 8px; overflow: hidden; background: #000; outline: 2px solid transparent; outline-offset: -2px; }
   .q.hit { outline-color: var(--steel); }
   .q canvas { width: 100%; height: 100%; display: block; }
@@ -76,18 +72,18 @@
   .win .cap small { display: block; font-size: 20px; font-weight: 400; color: #c9d7d6; margin-top: 4px; font-stretch: 100%; }
 
   /* ③ what has been detected */
-  .det { position: absolute; left: 1290px; top: 600px; width: 574px; z-index: 6; padding: 18px 20px 10px; }
+  .det { position: absolute; left: 1290px; top: 646px; width: 574px; z-index: 6; padding: 18px 20px 10px; }
   .det .h { display: flex; align-items: baseline; font-size: 26px; font-weight: 680; padding: 0 4px 10px; }
   .det .h span { margin-left: auto; font-size: 18px; font-weight: 500; color: var(--mute); }
   .det ul { list-style: none; margin: 0; padding: 0; }
-  .det li { display: grid; grid-template-columns: 14px 1fr auto; align-items: center; gap: 0 14px; padding: 12px 6px; border-top: 1px solid #ffffff1a; position: relative; }
+  .det li { display: grid; grid-template-columns: 14px 1fr auto; align-items: center; gap: 0 14px; padding: 9px 6px; border-top: 1px solid #ffffff1a; position: relative; }
   .det li > i { width: 14px; height: 14px; border-radius: 50%; }
   .det li b { display: block; font-size: 23px; font-weight: 650; line-height: 1.15; }
   .det li small { display: block; font-size: 17px; color: var(--mute); margin-top: 3px; }
   .det li .n { text-align: right; }
   .det li .n b { font-size: 32px; font-weight: 720; font-stretch: 80%; line-height: 1; }
   .det li .n small { margin-top: 2px; }
-  .det li.focus { margin: 0 -10px; padding: 12px 16px; border-radius: 12px; border-top-color: transparent; background: rgba(255,90,79,.10); box-shadow: inset 0 0 0 1.5px rgba(255,90,79,.55); }
+  .det li.focus { margin: 0 -10px; padding: 9px 16px; border-radius: 12px; border-top-color: transparent; background: rgba(255,90,79,.10); box-shadow: inset 0 0 0 1.5px rgba(255,90,79,.55); }
   .det li.focus + li { border-top-color: transparent; }
   .det li.focus small.why { color: var(--high); font-weight: 600; }
 
@@ -101,7 +97,7 @@
   .stage.bp .top .clock { margin-left: auto; margin-right: 0; }
 
   /* E: the print set. Black, dark mountain grain, white type, one red. */
-  .stage.print { --red: #ff3131; background: #050505; color: #f4f4f4; --mute: #a8a8a8; --steel: #9cc4dc; --lilac: #c9bcff; --both: #ffffff; --high: #ff3131; font-family: "Montserrat", "Segoe UI", sans-serif; letter-spacing: .015em; }
+  .stage.print { --red: #ff3131; --track: #2a2a2a; --done: #ffffff; --now: #ff3131; --nowGlow: rgba(255,49,49,.45); background: #050505; color: #f4f4f4; --mute: #a8a8a8; --steel: #9cc4dc; --lilac: #c9bcff; --both: #ffffff; --high: #ff3131; font-family: "Montserrat", "Segoe UI", sans-serif; letter-spacing: .015em; }
   .print .scrim { background: radial-gradient(120% 100% at 0% 0%, rgba(5,5,5,.97) 45%, rgba(5,5,5,0) 100%); }
   .print .glass { background: rgba(20,20,20,.94); backdrop-filter: blur(10px); border: 1px solid #2c2c2c; border-radius: 4px; box-shadow: 0 2px 6px rgba(0,0,0,.6), 0 20px 50px rgba(0,0,0,.75); }
   .stage.print .info { box-shadow: none; }
@@ -128,16 +124,6 @@
   .print .step h1 .hl { color: var(--red); font-style: italic; }
   .print .step h1::after { content: ""; display: block; width: 150px; height: 5px; background: var(--red); margin-top: 20px; }
   .print .step p { color: #e6e6e6; font-weight: 500; font-size: 25px; }
-  .print .dots { border-radius: 4px; }
-  .print .dots::before { background: #333; }
-  .print .dots em { background: #0c0c0c; border-color: #555; color: #bdbdbd; font-family: "Montserrat"; font-style: normal; }
-  .print .dots .done em { background: #fff; border-color: #fff; color: #000; }
-  .print .dots .done > i b { background: #fff; }
-  .print .dots .now em { background: var(--red); border-color: var(--red); color: #fff; box-shadow: 0 0 0 6px rgba(255,49,49,.2), 0 0 26px rgba(255,49,49,.5); }
-  .print .dots button > i b { background: var(--red); }
-  .print .dots span { color: #9a9a9a; }
-  .print .dots .done span { color: #e6e6e6; }
-  .print .dots .now span { color: #fff; }
   .print .win .lbl, .print .det .h { font-style: italic; font-weight: 700; text-transform: uppercase; letter-spacing: .1em; font-size: 17px; color: #fff; }
   .print .det .h { font-size: 20px; }
   .print .lbl .t::before, .print .det .h .t::before { content: "[ "; color: var(--red); }
@@ -150,7 +136,6 @@
   .print .mode em.on { background: #fff; border-color: #fff; color: #000; }
   .print .mode em.go { border-color: #fff; color: #fff; }
   .print .q { border-radius: 2px; }
-  .print .q canvas, .print .win .view canvas { filter: saturate(.22) contrast(1.08); } /* near black-and-white, like the print photography */
   .print .win .lbl > i { display: none; }
   .print .win.g .lbl > span { display: none; }
   .print .win .lbl { letter-spacing: .08em; font-size: 16px; }
@@ -186,11 +171,11 @@
     <div class="clock" id="clock"></div>
   </header>
 
+  <nav class="dots" id="dots" aria-label="Story steps"></nav>
   <section class="step">
     <div class="of">Step <b id="sn">1</b> of 5</div>
     <h1 id="st"></h1>
     <p id="sl"></p>
-    <nav class="dots glass" id="dots" aria-label="Story steps"></nav>
   </section>
 
   <section class="win g glass">

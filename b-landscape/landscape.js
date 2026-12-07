@@ -218,11 +218,11 @@
   const SHORT = ["Spot", "Call drone", "Zoom in", "Cross-check", "Report"];
 
   /* ---------- the drone's two states: away (own patrol) and focused (when asked) ---------- */
-  const AWAY = { e: -30, n: -4 }, HERE = { e: OV.SITE.drone.e, n: OV.SITE.drone.n };
+  const AWAY = { e: -30, n: -4 }, HERE = { e: -7, n: -22 };
   function placeDrone(st) {
     const k = st.step === 0 ? 0 : st.step === 1 ? OV.util.ease(clamp(st.p * 1.25, 0, 1)) : 1;
     const dp = st.drone_pose;
-    dp.e = OV.util.lerp(AWAY.e, HERE.e, k) + (dp.e - HERE.e); dp.n = OV.util.lerp(AWAY.n, HERE.n, k) + (dp.n - HERE.n);
+    const we = dp.e - OV.SITE.drone.e, wn = dp.n - OV.SITE.drone.n; dp.e = OV.util.lerp(AWAY.e, HERE.e, k) + we; dp.n = OV.util.lerp(AWAY.n, HERE.n, k) + wn;
     st.droneMode = st.step === 0 ? "away" : st.step === 1 ? (k < 1 ? "on its way" : "focused") : "focused";
     st.awayTarget = st.step === 0 ? st.things.find((x) => x.id === "M26") : null;
   }
@@ -230,7 +230,7 @@
   /* ---------- windows ---------- */
   const dcam = OV.hiDPI($("#dcam"));
   const quads = [...document.querySelectorAll("#quad .q")].map((el) => ({ el, c: OV.hiDPI(el.querySelector("canvas")) }));
-  $("#dots").innerHTML = SHORT.map((t, i) => `<button data-i="${i}" title="Go to step ${i + 1}"><i><b></b></i><em>${i + 1}</em><span>${t}</span></button>`).join("");
+  $("#dots").innerHTML = SHORT.map((t, i) => `<button data-i="${i}" title="Go to step ${i + 1}"><span><em>${i + 1}</em>${t}</span><i><b></b></i></button>`).join("");
   const dots = [...$("#dots").children];
   const modes = [...document.querySelectorAll("#dmode em")];
   let frame = 0, listKey = "";
@@ -296,7 +296,7 @@
         $("#dcount").textContent = `${things.length} so far`;
       }
       const li = $("#dlist li.focus");
-      if (fp && li) { const y = 600 + li.offsetTop + li.offsetHeight / 2; $("#lead").setAttribute("d", `M${fp.x + 14},${fp.y} C ${fp.x + 220},${fp.y} 1150,${y} 1278,${y}`); }
+      if (fp && li) { const y = $(".det").offsetTop + li.offsetTop + li.offsetHeight / 2; $("#lead").setAttribute("d", `M${fp.x + 14},${fp.y} C ${fp.x + 220},${fp.y} 1150,${y} 1278,${y}`); }
       if (frame % 15 === 0) $("#clock").textContent = OV.clock();
     },
   });
