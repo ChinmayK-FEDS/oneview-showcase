@@ -56,6 +56,12 @@
   const octx = off.getContext("2d");
   const COL = TH.COL, LIGHT = TH.LIGHT;
 
+  /* ---------- pan + zoom: one 2D view transform over the whole 3D scene ---------- */
+  const VIEW = { z: 1, x: 0, y: 0 };
+  let viewVer = 0, lastInput = -1e9, dirty = false;
+  const vset = (ctx) => ctx.setTransform(VIEW.z, 0, 0, VIEW.z, VIEW.x, VIEW.y);
+  const toView = (p) => ({ x: VIEW.z * p.x + VIEW.x, y: VIEW.z * p.y + VIEW.y });
+
   function renderLand(st) {
     octx.clearRect(0, 0, 1920, 1080);
     const bg = octx.createLinearGradient(0, 0, 0, 1080);
@@ -69,8 +75,10 @@
       for (let x = 0; x <= 1920; x += 120) { octx.beginPath(); octx.moveTo(x + 0.5, 0); octx.lineTo(x + 0.5, 1080); octx.stroke(); }
       for (let y = 0; y <= 1080; y += 120) { octx.beginPath(); octx.moveTo(0, y + 0.5); octx.lineTo(1920, y + 0.5); octx.stroke(); }
     }
-    if (TH.mode === "wire") renderWire(st); else if (TH.mode === "contour") renderContour(st); else renderPoints(st);
-    const vg0 = TH.fade;
+    octx.save();
+    if (TH.mode === "contour") renderContour(st); else { vset(octx); TH.mode === "wire" ? renderWire(st) : renderPoints(st); }
+    octx.restore();
+    const vg0 = TH.fade; // the fade stays fixed on screen so the panels always sit on dark
     octx.save(); octx.translate(SX, SY + 10); octx.scale(1, 0.58);
     const vg = octx.createRadialGradient(0, 0, 420, 0, 0, 1050);
     vg.addColorStop(0, `rgba(${vg0},0)`); vg.addColorStop(0.6, `rgba(${vg0},.45)`); vg.addColorStop(1, `rgba(${vg0},.96)`);
@@ -118,16 +126,15 @@
 
   /* contour map: lines of equal height, like the level lines on a survey map. Drawn once, reused. */
   let CCACHE = null;
-  function contourLayer() {
-    const c = document.createElement("canvas"); c.width = 1920; c.height = 1080;
-    const cx = c.getContext("2d");
+  let CSEGS = null;
+  function contourSegs() {
+    const out = [];
     const E0 = -150, E1 = 150, N0 = -30, N1 = 150, D = 1;
     const nx = Math.round((E1 - E0) / D) + 1, ny = Math.round((N1 - N0) / D) + 1;
     const H = new Float32Array(nx * ny);
     for (let j = 0; j < ny; j++) for (let i = 0; i < nx; i++) H[j * nx + i] = height(E0 + i * D, N0 + j * D);
     const step = TH.contourStep || 1;
     let hmax = 0; for (const v of H) hmax = Math.max(hmax, v);
-    cx.lineJoin = "round"; cx.lineCap = "round";
     for (let L = step * 0.5, li = 0; L < hmax; L += step, li++) {
       const major = li % 5 === 4;
       const segs = [];
@@ -146,16 +153,26 @@
         const v1 = cam.p(p[0], p[1], L), v2 = cam.p(q[0], q[1], L); if (!v1 || !v2) continue;
         const f = fallAt((v1.x + v2.x) / 2, (v1.y + v2.y) / 2); if (f <= 0) continue;
         const near = clamp(1.25 - v1.z / 260, 0.45, 1);
-        cx.strokeStyle = TH.contour(clamp(L / 18, 0, 1), major, f * near);
-        cx.lineWidth = major ? 1.5 : 1;
-        cx.beginPath(); cx.moveTo(v1.x, v1.y); cx.lineTo(v2.x, v2.y); cx.stroke();
+        out.push([v1.x, v1.y, v2.x, v2.y, TH.contour(clamp(L / 18, 0, 1), major, f * near), major ? 1.5 : 1]);
       }
     }
+    return out;
+  }
+  function contourLayer() {
+    CSEGS = CSEGS || contourSegs();
+    const c = document.createElement("canvas"); c.width = 1920; c.height = 1080;
+    const cx = c.getContext("2d"); cx.lineCap = "round"; vset(cx);
+    for (const [x1, y1, x2, y2, col, w] of CSEGS) { cx.strokeStyle = col; cx.lineWidth = w / Math.sqrt(VIEW.z); cx.beginPath(); cx.moveTo(x1, y1); cx.lineTo(x2, y2); cx.stroke(); }
+    c.v = { ...VIEW }; c.ver = viewVer;
     return c;
   }
   function renderContour(st) {
-    CCACHE = CCACHE || contourLayer();
+    // redraw the lines sharp once the visitor stops moving; while moving, stretch the last drawing
+    if (!CCACHE || (CCACHE.ver !== viewVer && performance.now() - lastInput > 180)) CCACHE = contourLayer();
+    const cv = CCACHE.v, zr = VIEW.z / cv.z;
+    octx.setTransform(zr, 0, 0, zr, VIEW.x - zr * cv.x, VIEW.y - zr * cv.y);
     octx.drawImage(CCACHE, 0, 0);
+    vset(octx);
     octx.globalCompositeOperation = "lighter";
     for (const th of st.things) {
       const c = COL[th.status], v = cam.p(th.e, th.n, height(th.e, th.n)); if (!v) continue;
@@ -207,11 +224,13 @@
     ctx.fillStyle = color; ctx.fillText(text, x, y); ctx.textAlign = "left";
   }
 
+  // the overlay is projected through the view, but drawn at its normal size: zooming moves things apart, text stays readable
+  const vp = (e, n, h) => { const v = cam.p(e, n, h); return v && Object.assign({}, v, { x: VIEW.z * v.x + VIEW.x, y: VIEW.z * v.y + VIEW.y, s: v.s * VIEW.z }); };
   function ring(ctx, ce, cn, rad) {
     ctx.beginPath(); let on = false;
     for (let a = 0; a <= 360; a += 4) {
       const e = ce + rad * Math.sin(a * Math.PI / 180), n = cn + rad * Math.cos(a * Math.PI / 180);
-      const v = cam.p(e, n, height(e, n) + 0.15); if (!v) { on = false; continue; }
+      const v = vp(e, n, height(e, n) + 0.15); if (!v) { on = false; continue; }
       on ? ctx.lineTo(v.x, v.y) : ctx.moveTo(v.x, v.y); on = true;
     }
   }
@@ -219,34 +238,34 @@
   function overlay(st, pulse) {
     const ctx = hero, S = OV.SITE, dp = st.drone_pose;
     ring(ctx, 0, 0, S.node.reach); ctx.setLineDash([8, 7]); ctx.strokeStyle = TH.ring; ctx.lineWidth = 2; ctx.stroke(); ctx.setLineDash([]);
-    const ra = S.restricted, q = [[ra.e0, ra.n0], [ra.e1, ra.n0], [ra.e1, ra.n1], [ra.e0, ra.n1]].map(([e, n]) => cam.p(e, n, 0.1));
+    const ra = S.restricted, q = [[ra.e0, ra.n0], [ra.e1, ra.n0], [ra.e1, ra.n1], [ra.e0, ra.n1]].map(([e, n]) => vp(e, n, 0.1));
     if (q.every(Boolean)) { ctx.beginPath(); q.forEach((v, i) => (i ? ctx.lineTo(v.x, v.y) : ctx.moveTo(v.x, v.y))); ctx.closePath(); ctx.fillStyle = TH.restrictFill; ctx.fill(); ctx.strokeStyle = TH.restrictLine; ctx.lineWidth = 2; ctx.stroke(); }
-    const gn = cam.p(0, 0, 1.4);
+    const gn = vp(0, 0, 1.4);
     if (gn) {
       ctx.fillStyle = TH.gnFill; ctx.beginPath();
       for (let k = 0; k < 6; k++) { const a = (k * 60 + 30) * Math.PI / 180; const x = gn.x + 12 * Math.cos(a), y = gn.y + 6 * Math.sin(a); k ? ctx.lineTo(x, y) : ctx.moveTo(x, y); }
       ctx.closePath(); ctx.fill();
       label(ctx, "Ground node", gn.x - 20, gn.y + 6, "600 21px Archivo", TH.gnLabel, "right");
     }
-    const dv = cam.p(dp.e, dp.n, dp.alt), dg = cam.p(dp.e, dp.n, 0);
+    const dv = vp(dp.e, dp.n, dp.alt), dg = vp(dp.e, dp.n, 0);
     if (dv && dg) {
       ctx.strokeStyle = `rgba(${TH.droneLine},.45)`; ctx.setLineDash([2, 5]); ctx.lineWidth = 1.5; ctx.beginPath(); ctx.moveTo(dv.x, dv.y); ctx.lineTo(dg.x, dg.y); ctx.stroke(); ctx.setLineDash([]);
       if (st.payload.gimbal_follow || st.awayTarget) {
-        const f = st.payload.gimbal_follow ? st.focus : st.awayTarget, fv = cam.p(f.e, f.n, 1);
+        const f = st.payload.gimbal_follow ? st.focus : st.awayTarget, fv = vp(f.e, f.n, 1);
         if (fv) { ctx.strokeStyle = `rgba(${TH.droneLine},.95)`; ctx.lineWidth = 2.2; ctx.setLineDash([9, 7]); ctx.lineDashOffset = -st.t * 20; ctx.beginPath(); ctx.moveTo(dv.x, dv.y); ctx.lineTo(fv.x, fv.y); ctx.stroke(); ctx.setLineDash([]); ctx.lineDashOffset = 0; }
       }
       ctx.save(); ctx.translate(dv.x, dv.y); ctx.strokeStyle = TH.droneStroke; ctx.fillStyle = TH.droneFill; ctx.lineWidth = 2.4;
       [[-1, -1], [1, -1], [1, 1], [-1, 1]].forEach(([sx, sy]) => { ctx.beginPath(); ctx.moveTo(0, 0); ctx.lineTo(sx * 18, sy * 9); ctx.stroke(); ctx.beginPath(); ctx.ellipse(sx * 18, sy * 9, 10, 3.2, 0, 0, 7); ctx.stroke(); });
       ctx.beginPath(); ctx.arc(0, 0, 6, 0, 7); ctx.fill(); ctx.restore();
       // labels go on the side away from the camera line, so the line never runs through them
-      const tg = st.payload.gimbal_follow ? st.focus : st.awayTarget, tv = tg && cam.p(tg.e, tg.n, 1), lft = tv && tv.x > dv.x && tv.y > dv.y + 20 && !st.payload.gimbal_follow;
+      const tg = st.payload.gimbal_follow ? st.focus : st.awayTarget, tv = tg && vp(tg.e, tg.n, 1), lft = tv && tv.x > dv.x && tv.y > dv.y + 20 && !st.payload.gimbal_follow;
       const lx = lft ? dv.x - 34 : dv.x + 34, al = lft ? "right" : "left";
       label(ctx, "Drone node", lx, dv.y + 2, "600 21px Archivo", TH.droneLabel, al);
       label(ctx, `${dp.alt} m up · ${st.droneMode}`, lx, dv.y + 26, "500 18px Archivo", TH.droneSub, al);
     }
     let focusPt = null;
     for (const th of st.things) {
-      const hb = height(th.e, th.n), b = cam.p(th.e, th.n, hb), top = cam.p(th.e, th.n, hb + 4.5);
+      const hb = height(th.e, th.n), b = vp(th.e, th.n, hb), top = vp(th.e, th.n, hb + 4.5);
       if (!b || !top) continue;
       const cs = `rgb(${COL[th.status]})`, isF = th === st.focus;
       ctx.strokeStyle = cs; ctx.lineWidth = 2; ctx.beginPath(); ctx.moveTo(b.x, b.y); ctx.lineTo(top.x, top.y); ctx.stroke();
@@ -315,7 +334,9 @@
     onFrame(st) {
       frame++;
       placeDrone(st);
-      if (frame % 8 === 1) renderLand(st);
+      easeHome();
+      if (frame % 8 === 1 || dirty) { renderLand(st); dirty = false; }
+      hero.setTransform(1, 0, 0, 1, 0, 0);
       hero.drawImage(off, 0, 0);
       const s3 = OV.STEPS.slice(0, 3).reduce((a, s) => a + s.dur, 0) + 3.5, el = st.lt - s3;
       const pulse = el > 0 && el < 6 ? (el % 2) / 2 : null;
@@ -361,6 +382,38 @@
       if (frame % 15 === 0) $("#clock").textContent = OV.clock();
     },
   });
+  /* ---------- input: drag to pan, wheel or pinch to zoom, double-click to reset ---------- */
+  const stage = document.querySelector(".stage");
+  const local = (e) => { const r = stage.getBoundingClientRect(), k = r.width / 1920; return { x: (e.clientX - r.left) / k, y: (e.clientY - r.top) / k }; };
+  const onPanel = (e) => e.target.closest(".win, .det, .dots, .demo-ctl, header, button, a");
+  const touched = () => { lastInput = performance.now(); viewVer++; dirty = true; };
+  function zoomAt(p, f) {
+    const nz = clamp(VIEW.z * f, 0.6, 3.5); f = nz / VIEW.z;
+    VIEW.x = p.x - (p.x - VIEW.x) * f; VIEW.y = p.y - (p.y - VIEW.y) * f; VIEW.z = nz;
+    VIEW.x = clamp(VIEW.x, -1800 * VIEW.z, 1400); VIEW.y = clamp(VIEW.y, -1100 * VIEW.z, 800); touched();
+  }
+  stage.addEventListener("wheel", (e) => { if (onPanel(e)) return; e.preventDefault(); zoomAt(local(e), Math.exp(-e.deltaY * 0.0016)); }, { passive: false });
+  const ptrs = new Map(); let pinch0 = 0;
+  stage.addEventListener("pointerdown", (e) => {
+    if (onPanel(e)) return; ptrs.set(e.pointerId, local(e)); stage.setPointerCapture(e.pointerId); stage.classList.add("panning");
+    if (ptrs.size === 2) { const [a, b] = [...ptrs.values()]; pinch0 = Math.hypot(a.x - b.x, a.y - b.y); }
+  });
+  stage.addEventListener("pointermove", (e) => {
+    if (!ptrs.has(e.pointerId)) return;
+    const p = local(e), prev = ptrs.get(e.pointerId); ptrs.set(e.pointerId, p);
+    if (ptrs.size === 1) { VIEW.x = clamp(VIEW.x + p.x - prev.x, -1800 * VIEW.z, 1400); VIEW.y = clamp(VIEW.y + p.y - prev.y, -1100 * VIEW.z, 800); touched(); }
+    else if (ptrs.size === 2) { const [a, b] = [...ptrs.values()], d = Math.hypot(a.x - b.x, a.y - b.y); if (pinch0) zoomAt({ x: (a.x + b.x) / 2, y: (a.y + b.y) / 2 }, d / pinch0); pinch0 = d; }
+  });
+  const up = (e) => { ptrs.delete(e.pointerId); pinch0 = 0; if (!ptrs.size) stage.classList.remove("panning"); };
+  stage.addEventListener("pointerup", up); stage.addEventListener("pointercancel", up);
+  stage.addEventListener("dblclick", (e) => { if (onPanel(e)) return; VIEW.z = 1; VIEW.x = 0; VIEW.y = 0; touched(); });
+  // left alone for 40 s, the view drifts back home so the next visitor sees the whole scene
+  function easeHome() {
+    if (performance.now() - lastInput < 40000 || (Math.abs(VIEW.z - 1) < 0.002 && Math.abs(VIEW.x) < 0.5 && Math.abs(VIEW.y) < 0.5)) return;
+    VIEW.z += (1 - VIEW.z) * 0.06; VIEW.x *= 0.94; VIEW.y *= 0.94; viewVer++; dirty = true;
+    if (Math.abs(VIEW.z - 1) < 0.002 && Math.abs(VIEW.x) < 0.5 && Math.abs(VIEW.y) < 0.5) { VIEW.z = 1; VIEW.x = 0; VIEW.y = 0; lastInput = performance.now() - 40000 - 200; }
+  }
+
   $("#dots").addEventListener("click", (e) => { const b = e.target.closest("button"); if (b) sim.jump(+b.dataset.i); });
 
 })();

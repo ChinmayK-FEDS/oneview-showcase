@@ -72,6 +72,11 @@
   .win .cap { height: 82px; overflow: hidden; padding: 12px 6px 0; font-size: 28px; font-weight: 650; font-stretch: 90%; }
   .win .cap small { display: block; font-size: 20px; font-weight: 400; color: #c9d7d6; margin-top: 4px; font-stretch: 100%; }
 
+  /* the 3D ground can be dragged and zoomed */
+  .stage { cursor: grab; touch-action: none; } .stage.panning { cursor: grabbing; }
+  .win, .det, .dots, header { cursor: default; } .dots button { cursor: pointer; }
+  .hint { position: absolute; left: 56px; bottom: 34px; z-index: 5; font-size: 17px; color: var(--mute); pointer-events: none; letter-spacing: .02em; }
+  .hint b { font-weight: 650; color: inherit; opacity: .95; }
   /* ③ what has been detected */
   .det { position: absolute; left: 1328px; top: 646px; width: 536px; box-sizing: border-box; z-index: 6; padding: 18px 20px 10px; }
   .det .h { display: flex; align-items: baseline; font-size: 26px; font-weight: 680; padding: 0 4px 10px; }
@@ -198,6 +203,7 @@
     <div class="h"><b class="t">What has been detected</b><span id="dcount"></span></div>
     <ul id="dlist"></ul>
   </section>
+  <div class="hint"><b>Drag</b> to move · <b>Scroll or pinch</b> to zoom · <b>Double-click</b> to reset</div>
   <div class="sim-frame"></div>
 </div></div>
 <script src="../assets/core.js?v=15"></script>
