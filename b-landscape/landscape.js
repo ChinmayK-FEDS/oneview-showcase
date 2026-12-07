@@ -13,6 +13,7 @@
     line: null, slab: null,
   };
   const TH = Object.assign({}, DEF, window.OV_THEME || {});
+  if (TH.boxes) OV.BOXCOL = TH.boxes; // detection boxes drawn over the camera pictures
 
   /* ---------- terraced landscape: low rolling ground in levels, all inside the frame ---------- */
   function hash(x, y) { const s = Math.sin(x * 127.1 + y * 311.7) * 43758.5453; return s - Math.floor(s); }
@@ -235,8 +236,11 @@
       ctx.save(); ctx.translate(dv.x, dv.y); ctx.strokeStyle = TH.droneStroke; ctx.fillStyle = TH.droneFill; ctx.lineWidth = 2.4;
       [[-1, -1], [1, -1], [1, 1], [-1, 1]].forEach(([sx, sy]) => { ctx.beginPath(); ctx.moveTo(0, 0); ctx.lineTo(sx * 18, sy * 9); ctx.stroke(); ctx.beginPath(); ctx.ellipse(sx * 18, sy * 9, 10, 3.2, 0, 0, 7); ctx.stroke(); });
       ctx.beginPath(); ctx.arc(0, 0, 6, 0, 7); ctx.fill(); ctx.restore();
-      label(ctx, "Drone node", dv.x + 34, dv.y + 2, "600 21px Archivo", TH.droneLabel);
-      label(ctx, `${dp.alt} m up · ${st.droneMode}`, dv.x + 34, dv.y + 26, "500 18px Archivo", TH.droneSub);
+      // labels go on the side away from the camera line, so the line never runs through them
+      const tg = st.payload.gimbal_follow ? st.focus : st.awayTarget, tv = tg && cam.p(tg.e, tg.n, 1), lft = tv && tv.x > dv.x && tv.y > dv.y + 20 && !st.payload.gimbal_follow;
+      const lx = lft ? dv.x - 34 : dv.x + 34, al = lft ? "right" : "left";
+      label(ctx, "Drone node", lx, dv.y + 2, "600 21px Archivo", TH.droneLabel, al);
+      label(ctx, `${dp.alt} m up · ${st.droneMode}`, lx, dv.y + 26, "500 18px Archivo", TH.droneSub, al);
     }
     let focusPt = null;
     for (const th of st.things) {
@@ -273,7 +277,7 @@
   const SHORT = ["Spot", "Call drone", "Zoom in", "Cross-check", "Report"];
 
   /* ---------- the drone's two states: away (own patrol) and focused (when asked) ---------- */
-  const AWAY = { e: -30, n: -4 }, HERE = { e: -7, n: -22 };
+  const AWAY = { e: -30, n: -6 }, HERE = { e: -7, n: -22 };
   function placeDrone(st) {
     const k = st.step === 0 ? 0 : st.step === 1 ? OV.util.ease(clamp(st.p * 1.25, 0, 1)) : 1;
     const dp = st.drone_pose;

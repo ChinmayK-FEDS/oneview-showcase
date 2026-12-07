@@ -144,7 +144,7 @@
       if (isG && (b.x < 0 || b.x > w)) continue;
       const conf = isG ? th.ground && th.ground.cam_conf : th.drone && th.drone.conf;
       if (!conf) continue;
-      const c = COL[th.status];
+      const c = (OV.BOXCOL || COL)[th.status];
       const r = b.r;
       ctx.strokeStyle = c; ctx.lineWidth = 2; ctx.strokeRect(b.x - r * 0.7, b.y - r, r * 1.4, r * 2);
       const label = `${th.guess ? "Possible soldier?" : th.what} ${Math.round(conf * 100)}%`;

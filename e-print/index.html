@@ -98,7 +98,7 @@
   .stage.bp .top .clock { margin-left: auto; margin-right: 0; }
 
   /* E: the print set. Black, dark mountain grain, white type, one red. */
-  .stage.print { --red: #ff3131; --track: #2a2a2a; --done: #ffffff; --now: #ff3131; --nowGlow: rgba(255,49,49,.45); background: #050505; color: #f4f4f4; --mute: #a8a8a8; --steel: #9cc4dc; --lilac: #c9bcff; --both: #ffffff; --high: #ff3131; font-family: "Montserrat", "Segoe UI", sans-serif; letter-spacing: .015em; }
+  .stage.print { --red: #ff3131; --track: #2a2a2a; --done: #ffffff; --now: #ff3131; --nowGlow: rgba(255,49,49,.45); background: #050505; color: #f4f4f4; --mute: #a8a8a8; --steel: #cfcfcf; --lilac: #8e8e8e; --both: #ffffff; --high: #ff3131; font-family: "Montserrat", "Segoe UI", sans-serif; letter-spacing: .015em; }
   .print .scrim { background: radial-gradient(120% 100% at 0% 0%, rgba(5,5,5,.97) 45%, rgba(5,5,5,0) 100%); }
   .print .glass { background: rgba(20,20,20,.94); backdrop-filter: blur(10px); border: 1px solid #2c2c2c; border-radius: 4px; box-shadow: 0 2px 6px rgba(0,0,0,.6), 0 20px 50px rgba(0,0,0,.75); }
   .stage.print .info { box-shadow: none; }
@@ -135,6 +135,7 @@
   .print .win .cap small { color: #bdbdbd; font-weight: 500; }
   .print .mode em { font-style: normal; letter-spacing: .04em; text-transform: none; border-color: #444; color: #a8a8a8; border-radius: 4px; }
   .print .mode em.on { background: #fff; border-color: #fff; color: #000; }
+  .print .chip.ground i { color: #cfcfcf; } .print .chip.drone i { color: #8e8e8e; }
   .print .mode em.go { border-color: #fff; color: #fff; }
   .print .q { border-radius: 2px; }
   .print .win .lbl > i { display: none; }
@@ -208,11 +209,12 @@
   contour: (k, major, a) => `rgba(255,255,255,${((major ? 0.55 : 0.24) + 0.25 * k) * a})`,
   bg: ["#030303", "#070707", "#0a0a0a", "#040404"], grid: null, fade: "5,5,5",
   ptCol: (k, edge) => { const v = 120 + 150 * k + 90 * edge; return [v, v, v]; },
-  COL: { both: [255, 255, 255], ground: [156, 196, 220], drone: [201, 188, 255] },
-  LIGHT: { both: "#ffffff", ground: "#cfe3ef", drone: "#e2dbff" },
+  COL: { both: [255, 255, 255], ground: [200, 200, 200], drone: [140, 140, 140] },
+  LIGHT: { both: "#ffffff", ground: "#d4d4d4", drone: "#a6a6a6" },
   text: "#ffffff", halo: "rgba(0,0,0,.92)", gnLabel: "#ffffff", droneLabel: "#ffffff", droneSub: "#c9c9c9",
   ring: "rgba(255,255,255,.55)", gnFill: "#ffffff", droneLine: "255,255,255", droneStroke: "#ffffff", droneFill: "#ffffff",
-  restrictFill: "rgba(255,49,49,.14)", restrictLine: "#ff3131", focusRing: "#ffffff", brackets: "#ff3131"
+  restrictFill: "rgba(255,49,49,.14)", restrictLine: "#ff3131", focusRing: "#ffffff", brackets: "#ff3131",
+  boxes: { both: "#ffffff", ground: "#ffffff", drone: "#d0d0d0" }
 };</script>
 <script src="../b-landscape/landscape.js?v=15"></script>
 </body>
