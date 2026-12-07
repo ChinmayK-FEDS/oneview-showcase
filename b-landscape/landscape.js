@@ -25,18 +25,23 @@
   const fbm = (x, y) => { let s = 0, a = 1, f = 1; for (let o = 0; o < 4; o++) { s += a * vnoise(x * f, y * f); a *= 0.5; f *= 2.03; } return s / 1.875; };
   const sstep = (x, a, b) => { const t = clamp((x - a) / (b - a), 0, 1); return t * t * (3 - 2 * t); };
 
+  const RELIEF = (window.OV_THEME && window.OV_THEME.relief) || 0; // extra rolling ground, so contour lines have something to follow
   function raw(e, n) {
     const wob = (fbm(e * 0.02 + 3, n * 0.02) - 0.5) * 30;           // terrace edges wander
     const lv = 6 * sstep(n + wob, 34, 42) + 6 * sstep(n + wob * 0.8, 70, 78) + 5 * sstep(n + wob * 0.6, 104, 112);
     const sides = 6 * sstep(Math.abs(e) + wob, 70, 92) + 4 * sstep(Math.abs(e) + wob, 120, 140);
     const roll = (fbm(e * 0.05, n * 0.05) - 0.5) * 3;
     const r = Math.hypot(e, (n - 6) * 1.2);
-    return Math.max(0, lv + sides + roll * sstep(r, 20, 40)) * sstep(r, 18, 32) + (fbm(e * 0.08, n * 0.08) - 0.5) * 1.2;
+    return Math.max(0, lv + sides + roll * sstep(r, 20, 40)) * sstep(r, 18, 32) + (RELIEF ? 0 : (fbm(e * 0.08, n * 0.08) - 0.5) * 1.2); // fine grain only for the point/wire looks
   }
-  function height(e, n) { const h = raw(e, n); const q = Math.round(h / 3) * 3; return q + (h - q) * 0.3; } // gentle steps
+  function height(e, n) {
+    const r = Math.hypot(e, (n - 6) * 1.2), h = raw(e, n) + RELIEF * (fbm(e * 0.035 + 7, n * 0.035 + 2) - 0.35) * sstep(r, 16, 34); // the site itself stays flat
+    if (RELIEF) return h; // contour map: smooth ground, no steps
+    const q = Math.round(h / 3) * 3; return q + (h - q) * 0.3; // gentle steps
+  }
 
   const PTS = [];
-  if (!(window.OV_THEME && window.OV_THEME.mode === "wire")) for (let n = -30; n <= 150; n += n < 30 ? 1.1 : 0.9) for (let e = -175; e <= 175; e += n < 30 ? 1.2 : 0.95) {
+  if (!(window.OV_THEME && /wire|contour/.test(window.OV_THEME.mode))) for (let n = -30; n <= 150; n += n < 30 ? 1.1 : 0.9) for (let e = -175; e <= 175; e += n < 30 ? 1.2 : 0.95) {
     const je = e + (hash(e, n) - 0.5) * 1.6, jn = n + (hash(n, e) - 0.5) * 1.6;
     const h = height(je, jn);
     const edge = clamp(Math.abs(height(je, jn + 1.2) - h) + Math.abs(height(je + 1.2, jn) - h), 0, 3) / 3; // brighten level edges
@@ -61,7 +66,7 @@
       for (let x = 0; x <= 1920; x += 120) { octx.beginPath(); octx.moveTo(x + 0.5, 0); octx.lineTo(x + 0.5, 1080); octx.stroke(); }
       for (let y = 0; y <= 1080; y += 120) { octx.beginPath(); octx.moveTo(0, y + 0.5); octx.lineTo(1920, y + 0.5); octx.stroke(); }
     }
-    if (TH.mode === "wire") renderWire(st); else renderPoints(st);
+    if (TH.mode === "wire") renderWire(st); else if (TH.mode === "contour") renderContour(st); else renderPoints(st);
     const vg0 = TH.fade;
     octx.save(); octx.translate(900, 790); octx.scale(1, 0.58);
     const vg = octx.createRadialGradient(0, 0, 420, 0, 0, 1050);
@@ -103,6 +108,56 @@
       const c = COL[th.status], v = cam.p(th.e, th.n, height(th.e, th.n)); if (!v) continue;
       const r = Math.max(14, v.s * 5), gr = octx.createRadialGradient(v.x, v.y, 0, v.x, v.y, r);
       gr.addColorStop(0, `rgba(${c},.45)`); gr.addColorStop(1, `rgba(${c},0)`);
+      octx.save(); octx.translate(v.x, v.y); octx.scale(1, 0.35); octx.translate(-v.x, -v.y); octx.fillStyle = gr; octx.beginPath(); octx.arc(v.x, v.y, r, 0, 7); octx.fill(); octx.restore();
+    }
+    octx.globalCompositeOperation = "source-over";
+  }
+
+  /* contour map: lines of equal height, like the level lines on a survey map. Drawn once, reused. */
+  let CCACHE = null;
+  function contourLayer() {
+    const c = document.createElement("canvas"); c.width = 1920; c.height = 1080;
+    const cx = c.getContext("2d");
+    const E0 = -150, E1 = 150, N0 = -30, N1 = 150, D = 1;
+    const nx = Math.round((E1 - E0) / D) + 1, ny = Math.round((N1 - N0) / D) + 1;
+    const H = new Float32Array(nx * ny);
+    for (let j = 0; j < ny; j++) for (let i = 0; i < nx; i++) H[j * nx + i] = height(E0 + i * D, N0 + j * D);
+    const step = TH.contourStep || 1;
+    let hmax = 0; for (const v of H) hmax = Math.max(hmax, v);
+    cx.lineJoin = "round"; cx.lineCap = "round";
+    for (let L = step * 0.5, li = 0; L < hmax; L += step, li++) {
+      const major = li % 5 === 4;
+      const segs = [];
+      for (let j = 0; j < ny - 1; j++) for (let i = 0; i < nx - 1; i++) {
+        const a = H[j * nx + i], b = H[j * nx + i + 1], d = H[(j + 1) * nx + i], cc = H[(j + 1) * nx + i + 1];
+        const k = (a > L ? 8 : 0) | (b > L ? 4 : 0) | (cc > L ? 2 : 0) | (d > L ? 1 : 0);
+        if (k === 0 || k === 15) continue;
+        const e = E0 + i * D, n = N0 + j * D, t = (p, q) => (L - p) / (q - p);
+        const top = [e + D * t(a, b), n], right = [e + D, n + D * t(b, cc)], bot = [e + D * t(d, cc), n + D], left = [e, n + D * t(a, d)];
+        const P = { 1: [[left, bot]], 2: [[bot, right]], 3: [[left, right]], 4: [[top, right]], 5: [[left, top], [bot, right]], 6: [[top, bot]], 7: [[left, top]],
+          8: [[left, top]], 9: [[top, bot]], 10: [[top, right], [left, bot]], 11: [[top, right]], 12: [[left, right]], 13: [[bot, right]], 14: [[left, bot]] }[k];
+        for (const [p, q] of P) segs.push(p, q);
+      }
+      for (let s2 = 0; s2 < segs.length; s2 += 2) {
+        const p = segs[s2], q = segs[s2 + 1];
+        const v1 = cam.p(p[0], p[1], L), v2 = cam.p(q[0], q[1], L); if (!v1 || !v2) continue;
+        const f = fallAt((v1.x + v2.x) / 2, (v1.y + v2.y) / 2); if (f <= 0) continue;
+        const near = clamp(1.25 - v1.z / 260, 0.45, 1);
+        cx.strokeStyle = TH.contour(clamp(L / 18, 0, 1), major, f * near);
+        cx.lineWidth = major ? 1.5 : 1;
+        cx.beginPath(); cx.moveTo(v1.x, v1.y); cx.lineTo(v2.x, v2.y); cx.stroke();
+      }
+    }
+    return c;
+  }
+  function renderContour(st) {
+    CCACHE = CCACHE || contourLayer();
+    octx.drawImage(CCACHE, 0, 0);
+    octx.globalCompositeOperation = "lighter";
+    for (const th of st.things) {
+      const c = COL[th.status], v = cam.p(th.e, th.n, height(th.e, th.n)); if (!v) continue;
+      const r = Math.max(16, v.s * 5), gr = octx.createRadialGradient(v.x, v.y, 0, v.x, v.y, r);
+      gr.addColorStop(0, `rgba(${c},.4)`); gr.addColorStop(1, `rgba(${c},0)`);
       octx.save(); octx.translate(v.x, v.y); octx.scale(1, 0.35); octx.translate(-v.x, -v.y); octx.fillStyle = gr; octx.beginPath(); octx.arc(v.x, v.y, r, 0, 7); octx.fill(); octx.restore();
     }
     octx.globalCompositeOperation = "source-over";
@@ -296,7 +351,7 @@
         $("#dcount").textContent = `${things.length} so far`;
       }
       const li = $("#dlist li.focus");
-      if (fp && li) { const y = $(".det").offsetTop + li.offsetTop + li.offsetHeight / 2; $("#lead").setAttribute("d", `M${fp.x + 14},${fp.y} C ${fp.x + 220},${fp.y} 1150,${y} 1278,${y}`); }
+      if (fp && li) { const y = $(".det").offsetTop + li.offsetTop + li.offsetHeight / 2; $("#lead").setAttribute("d", `M${fp.x + 14},${fp.y} C ${fp.x + 220},${fp.y} 1150,${y} ${$(".det").offsetLeft - 14},${y}`); }
       if (frame % 15 === 0) $("#clock").textContent = OV.clock();
     },
   });

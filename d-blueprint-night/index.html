@@ -26,7 +26,7 @@
   .top .clock { margin-left: auto; font-size: 26px; font-weight: 600; font-stretch: 85%; }
 
   /* ① the step */
-  .step { position: absolute; left: 56px; top: 206px; width: 600px; height: 420px; z-index: 5; }
+  .step { position: absolute; left: 56px; top: 206px; width: 560px; height: 420px; z-index: 5; }
   .step .of { display: none; }
   .step .of { font-size: 23px; color: #c9d7d6; }
   .step .of b { color: var(--attn); font-weight: 700; }
@@ -47,11 +47,12 @@
   .dots button:hover i { box-shadow: 0 0 0 2px #ffffff40; }
 
   /* ② the windows */
-  .win { position: absolute; top: 206px; z-index: 5; padding: 12px; }
+  /* grid: 56 px margins, 40 px gutters. Columns: step text 56-616, ground 656-1288, drone + detections 1328-1864 */
+  .win { position: absolute; top: 206px; height: 400px; z-index: 5; padding: 12px; box-sizing: border-box; }
   /* ground first, then drone: the order the system works in */
-  .win.g { left: 680px; width: 640px; }
-  .win.d { left: 1340px; width: 524px; }
-  .win .lbl { display: flex; align-items: center; gap: 10px; white-space: nowrap; font-size: 21px; color: #f0f5f4; padding: 2px 6px 10px; }
+  .win.g { left: 656px; width: 632px; }
+  .win.d { left: 1328px; width: 536px; }
+  .win .lbl { height: 40px; box-sizing: border-box; display: flex; align-items: center; gap: 10px; white-space: nowrap; font-size: 21px; color: #f0f5f4; padding: 2px 6px 10px; }
   .lbl .t, .det .h .t { font-weight: inherit; }
   .win .lbl i { width: 11px; height: 11px; border-radius: 50%; }
   .win.d .lbl i { background: var(--lilac); } .win.g .lbl i { background: var(--steel); }
@@ -72,7 +73,7 @@
   .win .cap small { display: block; font-size: 20px; font-weight: 400; color: #c9d7d6; margin-top: 4px; font-stretch: 100%; }
 
   /* ③ what has been detected */
-  .det { position: absolute; left: 1290px; top: 646px; width: 574px; z-index: 6; padding: 18px 20px 10px; }
+  .det { position: absolute; left: 1328px; top: 646px; width: 536px; box-sizing: border-box; z-index: 6; padding: 18px 20px 10px; }
   .det .h { display: flex; align-items: baseline; font-size: 26px; font-weight: 680; padding: 0 4px 10px; }
   .det .h span { margin-left: auto; font-size: 18px; font-weight: 500; color: var(--mute); }
   .det ul { list-style: none; margin: 0; padding: 0; }
