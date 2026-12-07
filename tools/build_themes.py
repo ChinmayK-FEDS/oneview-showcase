@@ -105,7 +105,7 @@ THEMES = {
   restrictFill: "rgba(255,90,79,.12)", restrictLine: "#ff5a4f", focusRing: "#ffffff", brackets: "#ff5a4f"
 }""",
     ),
-    "e-print": dict(
+    "e-summit": dict(
         title="OneView · E · Print",
         cls="bp print",
         fonts='<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Montserrat:ital,wght@0,400..800;1,600..900&family=Barlow+Condensed:ital,wght@1,700&family=Doto:wght@900&display=swap">',
