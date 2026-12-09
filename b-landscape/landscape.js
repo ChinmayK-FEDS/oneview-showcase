@@ -346,7 +346,7 @@
     c += (0.99 - c) * sm(S0[3] + 1, S0[3] + 4, lt);               // both nodes, same spot
     return c;
   }
-  const CLASSES = (c) => [["Person", c], ["Animal", (1 - c) * 0.46], ["Vehicle", (1 - c) * 0.31], ["Other", (1 - c) * 0.23]];
+  const CLASSES = (c) => [["Person", c], ["Tank", (1 - c) * 0.42], ["Drone", (1 - c) * 0.33], ["Other", (1 - c) * 0.25]];
   const SURE = 0.95;
   const pc = (x) => (x > 0.99 ? ">99" : x < 0.01 ? "<1" : Math.round(x * 100)) + "%";
   function alsoRow(st) {
