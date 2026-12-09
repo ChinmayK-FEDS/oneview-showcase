@@ -164,6 +164,7 @@ THEMES = {
   .print .det li b { font-weight: 700; }
   .print .det li.focus { border-radius: 4px; background: rgba(255,49,49,.10); box-shadow: inset 0 0 0 1.5px rgba(255,49,49,.7); }
   .print .det li.focus small.why { color: var(--red); }
+  body:has(.stage.print) .demo-ctl { display: none; } /* stall screen: no presenter buttons; arrows and space still work */
   .print #lead { stroke: rgba(255,49,49,.6); }
 """,
         theme="""{
