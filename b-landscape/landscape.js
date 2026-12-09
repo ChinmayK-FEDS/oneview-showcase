@@ -329,6 +329,59 @@
       <div class="n"><b style="color:var(${CV[th.status]})">${conf == null ? "…" : OV.pct(conf)}</b><small>${who}</small></div></li>`;
   }
 
+  /* ---------- visual detection panel options (?det=bars | ring | line): less text, the guess settles into one answer ---------- */
+  const DETV = new URLSearchParams(location.search).get("det");
+  const ICO = {
+    person: '<svg viewBox="0 0 24 24"><circle cx="12" cy="5" r="2.6"/><path d="M8.5 22l1.2-7.5-2-1 1.6-5h5.4l1.6 5-2 1 1.2 7.5"/></svg>',
+    tank: '<svg viewBox="0 0 24 24"><path d="M3 15h18l-2 4H5z"/><path d="M6 15v-3h10v3M11 12V9.5h4M15 10.5h6"/><circle cx="7" cy="17.2" r=".9"/><circle cx="12" cy="17.2" r=".9"/><circle cx="17" cy="17.2" r=".9"/></svg>',
+    soldier: '<svg viewBox="0 0 24 24"><circle cx="11" cy="5" r="2.6"/><path d="M7.5 22l1.2-7.5-2-1 1.6-5h5.4l1.6 5-2 1 1.2 7.5M15 9l5-5"/></svg>',
+  };
+  // how sure the system is about the person, over the run (seconds into the story)
+  const S0 = OV.STEPS.map((_, i) => OV.STEPS.slice(0, i).reduce((a, x) => a + x.dur, 0));
+  function confAt(lt) {
+    const sm = (a, b, x) => { const t = clamp((x - a) / (b - a), 0, 1); return t * t * (3 - 2 * t); };
+    let c = 0.22 + 0.18 * sm(0.5, 2.4, lt);                       // LiDAR: something is there
+    c += (0.83 - c) * sm(2.4, S0[1] - 2, lt);                     // camera 1 says person
+    c += (0.95 - c) * sm(S0[2], S0[3] - 0.5, lt);                 // drone's looks agree
+    c += (0.99 - c) * sm(S0[3] + 1, S0[3] + 4, lt);               // both nodes, same spot
+    return c;
+  }
+  const CLASSES = (c) => [["Person", c], ["Animal", (1 - c) * 0.46], ["Vehicle", (1 - c) * 0.31], ["Other", (1 - c) * 0.23]];
+  const SURE = 0.95;
+  const pc = (x) => (x > 0.99 ? ">99" : x < 0.01 ? "<1" : Math.round(x * 100)) + "%";
+  function alsoRow(st) {
+    const o = st.things.filter((x) => x !== st.focus);
+    const ic = (x) => (x.id === "M26" ? ICO.tank : x.id === "M31" ? ICO.soldier : ICO.person);
+    const nm = (x) => (x.id === "M26" ? "Tank" : x.id === "M31" ? "Soldier?" : "Person");
+    return `<li class="also"><small>Also seen by the drone</small><div>${o.map((x) => `<span class="ch">${ic(x)}<b>${nm(x)}</b><em>${pc(x.combined_conf)}</em></span>`).join("")}</div></li>`;
+  }
+  const hist = [];
+  function detVisual(st) {
+    const c = confAt(st.lt), sure = c >= SURE, cls = CLASSES(c);
+    const who = st.focus.status === "both" ? "Ground + drone" : st.focus.drone ? "Drone checking" : "Ground node";
+    let main = "";
+    const final = `<div class="final"><span class="fi">${ICO.person}</span><div><b>Person</b><small>In the restricted area<br>Seen by <b>${who}</b></small></div><em>${pc(c)}</em></div>`;
+    if (DETV === "bars") {
+      main = sure ? final : `<div class="state">Identifying<span>${who}</span></div>` + cls.map(([n, v], i) =>
+        `<div class="bar ${i ? "" : "lead"}"><span>${n}</span><i><b style="width:${(v * 100).toFixed(1)}%"></b></i><em>${pc(v)}</em></div>`).join("");
+    } else if (DETV === "ring") {
+      const R = 54, C = 2 * Math.PI * R, top2 = cls.slice(0, 2);
+      main = `<div class="ringw"><svg viewBox="0 0 140 140"><circle cx="70" cy="70" r="${R}" class="trk"/><circle cx="70" cy="70" r="${R}" class="val ${sure ? "sure" : ""}" stroke-dasharray="${(C * c).toFixed(1)} ${C.toFixed(1)}"/><line x1="70" y1="${70 - R - 10}" x2="70" y2="${70 - R + 10}" class="tick" transform="rotate(${SURE * 360} 70 70)"/></svg>
+        <div class="rv"><b>${pc(c)}</b></div></div>
+        <div class="rt">${sure ? `<span class="fi">${ICO.person}</span><b class="big">Person</b><small>In the restricted area · ${who}</small>`
+          : `<div class="state">Identifying<span>${who}</span></div>${top2.map(([n, v]) => `<div class="g"><span>${n}?</span><em>${pc(v)}</em></div>`).join("")}`}</div>`;
+    } else {
+      if (!hist.length || st.lt < hist[hist.length - 1][0]) hist.length = 0;
+      hist.push([st.lt, c]); if (hist.length > 400) hist.shift();
+      const W = 488, H = 120, T = OV.TOTAL, X = (t) => (t / T) * W, Y = (v) => H - v * H;
+      const d = "M" + [[0, confAt(0)], ...[...Array(60)].map((_, k) => { const t = (k / 59) * st.lt; return [t, confAt(t)]; })].map(([t, v]) => `${X(t).toFixed(1)},${Y(v).toFixed(1)}`).join("L");
+      main = `<div class="spark"><svg viewBox="0 0 ${W} ${H + 4}" preserveAspectRatio="none"><line x1="0" x2="${W}" y1="${Y(SURE)}" y2="${Y(SURE)}" class="th"/><path d="${d}" class="ln ${sure ? "sure" : ""}"/><circle cx="${X(st.lt)}" cy="${Y(c)}" r="5" class="dot"/></svg><span class="thl">Sure</span></div>` +
+        (sure ? final : `<div class="state">Identifying · Person ${pc(c)}<span>${who}</span></div>`);
+    }
+    $("#dlist").innerHTML = `<li class="focus main det-${DETV} ${sure ? "sured" : ""}">${main}</li>` + alsoRow(st);
+    $("#dcount").textContent = "";
+  }
+
   const sim = OV.mount({
     fps: 30,
     onFrame(st) {
@@ -370,12 +423,14 @@
       }
 
       // ③ what has been detected
+      if (DETV) { if (frame % 2 === 0) detVisual(st); } else {
       const lk = [f.status, f.ground.verified, st.step].join();
       if (lk !== listKey) {
         listKey = lk;
         const things = [f, ...st.things.filter((x) => x !== f)];
         $("#dlist").innerHTML = things.map((x) => row(x, st)).join("");
         $("#dcount").textContent = `${things.length} so far`;
+      }
       }
       const li = $("#dlist li.focus");
       if (fp && li) { const y = $(".det").offsetTop + li.offsetTop + li.offsetHeight / 2; $("#lead").setAttribute("d", `M${fp.x + 14},${fp.y} C ${fp.x + 220},${fp.y} 1150,${y} ${$(".det").offsetLeft - 14},${y}`); }

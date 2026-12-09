@@ -72,6 +72,52 @@
   .win .cap { height: 82px; overflow: hidden; padding: 12px 6px 0; font-size: 28px; font-weight: 650; font-stretch: 90%; }
   .win .cap small { display: block; font-size: 20px; font-weight: 400; color: #c9d7d6; margin-top: 4px; font-stretch: 100%; }
 
+  /* visual detection options */
+  .det li.main, .det li.also { display: block; }
+  .det li.main { padding: 14px 16px; height: 214px; box-sizing: border-box; overflow: hidden; }
+  .det .state { font-size: 22px; font-weight: 700; margin-bottom: 12px; display: flex; align-items: baseline; gap: 12px; }
+  .det .state span { margin-left: auto; font-size: 16px; font-weight: 500; color: var(--mute); }
+  .det .bar { display: grid; grid-template-columns: 96px 1fr 62px; align-items: center; gap: 12px; margin: 9px 0; font-size: 18px; color: var(--mute); }
+  .det .bar i { height: 10px; border-radius: 5px; background: var(--track, #ffffff1f); position: relative; overflow: hidden; }
+  .det .bar i b { position: absolute; left: 0; top: 0; bottom: 0; background: var(--mute); border-radius: 5px; transition: width .3s; }
+  .det .bar.lead { color: inherit; font-weight: 700; } .det .bar.lead i b { background: var(--now, var(--attn)); }
+  .det .bar em { font-style: normal; text-align: right; font-weight: 600; }
+  .det .final { display: grid; grid-template-columns: 64px 1fr auto; align-items: center; gap: 16px; padding-top: 18px; }
+  .det .fi svg, .det .ch svg { fill: none; stroke: currentColor; stroke-width: 1.8; stroke-linecap: round; stroke-linejoin: round; }
+  .det .final .fi svg { width: 64px; height: 64px; color: var(--now, var(--attn)); }
+  .det li .final small b { display: inline; font-size: inherit !important; font-style: normal; text-transform: none; font-weight: 600; }
+  .det .final b { display: block; font-size: 44px; font-weight: 800; font-style: italic; line-height: 1; text-transform: uppercase; }
+  .det .final small { display: block; font-size: 16px; color: var(--mute); margin-top: 8px; }
+  .det .final > em { font-style: normal; font-size: 44px; font-weight: 800; }
+  .det li.also { padding: 14px 6px 6px; }
+  .det li.also small { font-size: 15px; color: var(--mute); text-transform: uppercase; letter-spacing: .1em; }
+  .det li.also div { display: flex; gap: 10px; margin-top: 10px; }
+  .det .ch { flex: 1; min-width: 0; display: flex; align-items: center; gap: 6px; padding: 9px 10px; border: 1px solid var(--track, #ffffff22); border-radius: 6px; font-size: 15px; white-space: nowrap; }
+  .det .ch svg { flex: none; width: 22px; height: 22px; color: var(--mute); }
+  .det li .ch b { font-weight: 600; font-size: 15px; display: inline; } .det .ch em { margin-left: auto; font-style: normal; font-weight: 700; }
+  .det li.main.det-ring { display: grid; grid-template-columns: 150px 1fr; gap: 20px; align-items: center; }
+  .det .ringw { position: relative; width: 150px; height: 150px; }
+  .det .ringw svg { width: 150px; height: 150px; transform: rotate(-90deg); }
+  .det .ringw .trk { fill: none; stroke: var(--track, #ffffff22); stroke-width: 12; }
+  .det .ringw .val { fill: none; stroke: var(--mute); stroke-width: 12; stroke-linecap: round; transition: stroke-dasharray .3s; }
+  .det .ringw .val.sure { stroke: var(--now, var(--attn)); }
+  .det .ringw .tick { stroke: currentColor; stroke-width: 3; }
+  .det .rv { position: absolute; inset: 0; display: grid; place-items: center; font-size: 34px; font-weight: 800; }
+  .det .rt .fi svg { width: 48px; height: 48px; color: var(--now, var(--attn)); }
+  .det .rt .big { display: block; font-size: 46px; font-weight: 800; font-style: italic; text-transform: uppercase; line-height: 1; margin-top: 4px; }
+  .det .rt small { display: block; font-size: 16px; color: var(--mute); margin-top: 8px; }
+  .det .rt .g { display: flex; font-size: 20px; color: var(--mute); margin: 6px 0; } .det .rt .g:first-of-type { color: inherit; font-weight: 700; }
+  .det .rt .g em { margin-left: auto; font-style: normal; }
+  .det .spark { position: relative; height: 110px; margin: 4px 0 14px; }
+  .det .spark svg { width: 100%; height: 100%; overflow: visible; }
+  .det .spark .th { stroke: var(--mute); stroke-dasharray: 5 6; stroke-width: 1.5; }
+  .det .spark .ln { fill: none; stroke: var(--mute); stroke-width: 3; } .det .spark .ln.sure { stroke: var(--now, var(--attn)); }
+  .det .spark .dot { fill: var(--now, var(--attn)); }
+  .det .spark .thl { position: absolute; right: 0; top: -4px; font-size: 14px; color: var(--mute); letter-spacing: .1em; text-transform: uppercase; }
+  .det .det-line .final { padding-top: 0; }
+  .det .det-line.sured .spark { height: 64px; margin-bottom: 10px; }
+  .det .det-line.sured .final b, .det .det-line.sured .final > em { font-size: 36px; } .det .det-line.sured .final .fi svg { width: 48px; height: 48px; }
+  .det .det-line .state { flex-wrap: wrap; }
   /* the 3D ground can be dragged and zoomed */
   .stage { cursor: grab; touch-action: none; } .stage.panning { cursor: grabbing; }
   .win, .det, .dots, header { cursor: default; } .dots button { cursor: pointer; }
