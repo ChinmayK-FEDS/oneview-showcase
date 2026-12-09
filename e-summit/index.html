@@ -61,15 +61,15 @@
   .mode em { font-style: normal; font-size: 17px; font-weight: 600; padding: 4px 12px; border-radius: 999px; border: 1.5px solid #ffffff30; color: var(--mute); }
   .mode em.on { background: var(--lilac); border-color: var(--lilac); color: #160c33; }
   .mode em.go { border-color: var(--lilac); color: var(--lilac); border-style: dashed; }
-  .win .view { height: 248px; border-radius: 10px; overflow: hidden; position: relative; background: #000; }
-  .quad { height: 248px; display: grid; grid-template-columns: 1fr 1fr; grid-template-rows: 1fr 1fr; gap: 6px; }
+  .win .view { height: 262px; border-radius: 10px; overflow: hidden; position: relative; background: #000; }
+  .quad { height: 262px; display: grid; grid-template-columns: 1fr 1fr; grid-template-rows: 1fr 1fr; gap: 6px; }
   .q { position: relative; border-radius: 8px; overflow: hidden; background: #000; outline: 2px solid transparent; outline-offset: -2px; }
   .q.hit { outline-color: var(--steel); }
   .q canvas { width: 100%; height: 100%; display: block; }
   .q small { position: absolute; left: 6px; bottom: 5px; font-size: 15px; font-weight: 600; color: #fff; padding: 2px 7px; border-radius: 5px; background: rgba(4,10,12,.78); }
   .q.hit small { color: #dff0fa; background: rgba(61,111,140,.9); }
   .win canvas { width: 100%; height: 100%; display: block; }
-  .win .cap { height: 82px; overflow: hidden; padding: 12px 6px 0; font-size: 28px; font-weight: 650; font-stretch: 90%; }
+  .win .cap { height: 74px; overflow: hidden; padding: 12px 6px 0; font-size: 28px; font-weight: 650; font-stretch: 90%; }
   .win .cap small { display: block; font-size: 20px; font-weight: 400; color: #c9d7d6; margin-top: 4px; font-stretch: 100%; }
 
   /* visual detection options */
@@ -77,12 +77,16 @@
   .det li.main { padding: 14px 16px; height: 214px; box-sizing: border-box; overflow: hidden; }
   .det .state { font-size: 22px; font-weight: 700; margin-bottom: 12px; display: flex; align-items: baseline; gap: 12px; }
   .det .state span { margin-left: auto; font-size: 16px; font-weight: 500; color: var(--mute); }
-  .det .bar { display: grid; grid-template-columns: 96px 1fr 62px; align-items: center; gap: 12px; margin: 9px 0; font-size: 18px; color: var(--mute); }
+  .det .bar { display: grid; grid-template-columns: 96px 1fr 62px; align-items: center; gap: 12px; margin: 14px 0; font-size: 18px; color: var(--mute); }
   .det .bar i { height: 10px; border-radius: 5px; background: var(--track, #ffffff1f); position: relative; overflow: hidden; }
   .det .bar i b { position: absolute; left: 0; top: 0; bottom: 0; background: var(--mute); border-radius: 5px; transition: width .3s; }
   .det .bar.lead { color: inherit; font-weight: 700; } .det .bar.lead i b { background: var(--now, var(--attn)); }
   .det .bar em { font-style: normal; text-align: right; font-weight: 600; }
   .det .final { display: grid; grid-template-columns: 64px 1fr auto; align-items: center; gap: 16px; padding-top: 18px; }
+  .det li.main:has(> .bar) { display: flex; flex-direction: column; justify-content: space-between; align-items: stretch; padding: 16px; }
+  .det li.main:has(> .bar) > * { margin: 0; }
+  .det li.main:has(> .final:only-child) { display: flex; align-items: center; justify-content: center; }
+  .det li.main > .final:only-child { padding-top: 0; grid-template-columns: auto auto auto; gap: 28px; }
   .det .fi svg, .det .ch svg { fill: none; stroke: currentColor; stroke-width: 1.8; stroke-linecap: round; stroke-linejoin: round; }
   .det .final .fi svg { width: 64px; height: 64px; color: var(--now, var(--attn)); }
   .det li .final small b { display: inline; font-size: inherit !important; font-style: normal; text-transform: none; font-weight: 600; }
