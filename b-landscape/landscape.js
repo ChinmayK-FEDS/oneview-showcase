@@ -330,7 +330,7 @@
   }
 
   /* ---------- visual detection panel options (?det=bars | ring | line): less text, the guess settles into one answer ---------- */
-  const DETV = new URLSearchParams(location.search).get("det");
+  const DETV = new URLSearchParams(location.search).get("det") || TH.det || null;
   const ICO = {
     person: '<svg viewBox="0 0 24 24"><circle cx="12" cy="5" r="2.6"/><path d="M8.5 22l1.2-7.5-2-1 1.6-5h5.4l1.6 5-2 1 1.2 7.5"/></svg>',
     tank: '<svg viewBox="0 0 24 24"><path d="M3 15h18l-2 4H5z"/><path d="M6 15v-3h10v3M11 12V9.5h4M15 10.5h6"/><circle cx="7" cy="17.2" r=".9"/><circle cx="12" cy="17.2" r=".9"/><circle cx="17" cy="17.2" r=".9"/></svg>',

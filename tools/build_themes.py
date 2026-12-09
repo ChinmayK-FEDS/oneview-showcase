@@ -167,7 +167,7 @@ THEMES = {
   .print #lead { stroke: rgba(255,49,49,.6); }
 """,
         theme="""{
-  mode: "contour", font: "Montserrat", glow: true, redLast: true, contourStep: 0.6, relief: 9,
+  mode: "contour", font: "Montserrat", glow: true, redLast: true, det: "bars", contourStep: 0.6, relief: 9,
   contour: (k, major, a) => `rgba(255,255,255,${((major ? 0.55 : 0.24) + 0.25 * k) * a})`,
   bg: ["#030303", "#070707", "#0a0a0a", "#040404"], grid: null, fade: "5,5,5",
   ptCol: (k, edge) => { const v = 120 + 150 * k + 90 * edge; return [v, v, v]; },
