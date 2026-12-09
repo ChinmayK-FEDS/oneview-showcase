@@ -106,7 +106,7 @@ THEMES = {
 }""",
     ),
     "e-summit": dict(
-        title="OneView · E · Print",
+        title="OneView",
         cls="bp print",
         fonts='<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Montserrat:ital,wght@0,400..800;1,600..900&family=Barlow+Condensed:ital,wght@1,700&family=Doto:wght@900&display=swap">',
         logo='<div class="logo"><span class="feds">FEDS</span><span class="ov">ONEVIEW</span></div><div class="tagline">See. Understand. <em>Protect.</em></div>',
